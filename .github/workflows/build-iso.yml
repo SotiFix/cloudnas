@@ -1,0 +1,52 @@
+name: CloudNAS ISO Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths: &inputs
+      - '.github/workflows/build-iso.yml'
+      - 'build/scripts/**'
+      - 'system/**'
+      - 'scripts/iso.sh'
+      - 'tests/vm/**'
+      - 'crates/**'
+      - 'Cargo.*'
+      - 'VERSION'
+      - 'LICENSE'
+      - 'docs/.images/Logo.png'
+      - 'CHANGELOG.md'
+      - 'rust*.toml'
+  pull_request:
+    branches: [develop]
+    paths: *inputs
+permissions:
+  contents: read
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build twice and qualify BIOS and UEFI
+        run: bash scripts/iso.sh
+      - name: Upload diagnostic evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: diagnostic-logs
+          path: |
+            build/iso/tests/
+            build/iso/run*/*.sha256
+      - name: Upload qualified prototype
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: CloudNAS-0.0.1-x86_64
+          path: build/iso/
+          if-no-files-found: error
+          compression-level: 0

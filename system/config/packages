@@ -1,0 +1,1 @@
+apt busybox initramfs-tools live-boot live-boot-initramfs-tools linux-image-amd64 systemd-sysv udev iproute2 kmod util-linux procps acpid

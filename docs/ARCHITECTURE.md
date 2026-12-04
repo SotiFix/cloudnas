@@ -1,6 +1,6 @@
 # CloudNAS architecture
 
-Phase 02 defines an installable x86_64 distribution based on Debian 13 minimal, with systemd and Rust management components. The current implementation is the version metadata library in [cloudnas-core](../crates/cloudnas-core/src/lib.rs). The image, services and storage operations below are designs for subsequent milestones.
+Phase 02 defines an installable x86_64 distribution based on Debian 13 minimal, with systemd and Rust management components. Phase 03 adds a [live ISO builder and inventory console](testing/ISO_BUILD.md) alongside the version metadata library in [cloudnas-core](../crates/cloudnas-core/src/lib.rs). Installed-system services and storage operations are designs for subsequent milestones.
 
 | Design | Decision and operating contract |
 | --- | --- |

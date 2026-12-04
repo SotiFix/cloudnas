@@ -1,0 +1,6 @@
+#!/bin/sh
+while :; do
+    /usr/bin/cloudnas-info || exit 1
+    printf 'CloudNAS console ready. Press Enter to refresh.\n'
+    IFS= read -r line || exit 0
+done

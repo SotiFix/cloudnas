@@ -1,6 +1,6 @@
 # Image build design
 
-Phase 03 will add the following paths as they acquire real inputs or outputs. Keep generated trees outside version control. The existing scripts/ directory covers developer utilities.
+See the [implemented build entry point](../testing/ISO_BUILD.md). RootFS, kernel and boot staging live inside each disposable container, with final outputs exported to build/iso. Recovery inputs are reserved for a later milestone. Keep generated trees outside version control. The existing scripts/ directory covers developer utilities.
 
 | Planned path | Role |
 | --- | --- |

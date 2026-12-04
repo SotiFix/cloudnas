@@ -1,4 +1,8 @@
 /target/
+/build/iso/
+/build/kernel/
+/build/boot/
+/build/rootfs/
 **/*.rs.bk
 .env
 .env.*

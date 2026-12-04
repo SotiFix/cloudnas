@@ -1,0 +1,6 @@
+NAME="CloudNAS"
+PRETTY_NAME="CloudNAS 0.0.1 (live prototype)"
+ID=cloudnas
+ID_LIKE=debian
+VERSION_ID=0.0.1
+DEBIAN_CODENAME=trixie

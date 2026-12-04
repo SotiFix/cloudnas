@@ -1,6 +1,6 @@
 # VM qualification plan
 
-Phase 02 defines acceptance tests. The existing Rust CI exercises the metadata crate. Boot, disk and service tests require future artifacts and must report their own results.
+The [ISO qualification guide](ISO_BUILD.md) describes the Phase 03 implementation and evidence. The existing Rust CI exercises the metadata crate. Boot, disk and service tests require future artifacts and must report their own results.
 
 Use an isolated x86_64 VM with 4 vCPU, 8 GB RAM, one 32 GB system disk, four additional disposable virtual disks with distinct serials and one virtual NIC on a private network. Use e.g. four 8 GB data disks. Disable raw devices, physical passthrough, shared host folders and production storage access. Generate fixtures, save their IDs and hash their offline contents before each run. Discard VM copies after collecting evidence.
 

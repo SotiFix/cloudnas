@@ -4,7 +4,7 @@
 
 CloudNAS is an independent NAS operating system in development for x86_64 physical servers, PCs and virtual machines. Its goal is to let administrators manage storage and system services through a web desktop and a local console. Synology DSM is a conceptual reference. CloudNAS is designed to operate independently of proprietary Synology components and hardware identifiers.
 
-**Status · 0.0.1** — Phase 02 documents the Debian-based OS architecture and acceptance tests for the first bootable image. CloudNAS is under active development and is not production-ready. The core library currently exposes project version metadata.
+**Status · 0.0.1** — Phase 03 adds a Debian live ISO builder and a read-only Linux inventory console. See the [build and qualification guide](docs/testing/ISO_BUILD.md) for Linux, WSL2 and GitHub artifacts. CloudNAS is under active development and is not production-ready. The core library currently exposes project version metadata.
 
 ## Planned capabilities
 

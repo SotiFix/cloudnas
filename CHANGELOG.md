@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added a hybrid live ISO builder, cloudnas-info diagnostics and BIOS/UEFI disk-integrity qualification.
+
 - Recorded five OS foundation decisions and the VM acceptance plan for the first bootable image.
 
 ## [0.0.1]
