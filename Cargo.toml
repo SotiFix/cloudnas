@@ -1,0 +1,13 @@
+[workspace]
+members = ["crates/cloudnas-core"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+authors = ["SotiFix Studio"]
+license = "MIT"
+repository = "https://github.com/SotiFix/cloudnas"
+
+[workspace.dependencies]
+# Declare shared dependencies here when a crate first needs them.

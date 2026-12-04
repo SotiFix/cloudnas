@@ -1,0 +1,9 @@
+[package]
+name = "cloudnas-core"
+description = "Shared build and project metadata for CloudNAS"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
