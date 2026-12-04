@@ -32,9 +32,11 @@ def scenario(work, firmware):
     before = {p.name: digest(p) for p in disks[1:]}
     report = {"firmware": firmware, "accelerator": ACCEL, "before": before, "iso_sha256": digest(ISO)}
     logfile = OUT / f"{firmware}.serial.log"
+    serial = work / "serial"
     monitor = work / "monitor"
     args = ["qemu-system-x86_64", "-machine", f"q35,accel={ACCEL}", "-smp", "4", "-m", "8192",
-            "-display", "none", "-serial", f"file:{logfile}", "-monitor", f"unix:{monitor},server=on,wait=off",
+            "-display", "none", "-chardev", f"socket,id=console,path={serial},server=on,wait=off,logfile={logfile}",
+            "-serial", "chardev:console", "-monitor", f"unix:{monitor},server=on,wait=off",
             "-boot", "order=d", "-cdrom", str(ISO), "-no-reboot"]
     if firmware == "efi":
         code = Path("/usr/share/OVMF/OVMF_CODE_4M.fd")
@@ -69,6 +71,17 @@ def scenario(work, firmware):
             interfaces = next(line for line in log.splitlines() if line.startswith("Network interfaces:"))
             if not any("=" in item and not item.startswith("lo=") for item in interfaces.split()):
                 raise RuntimeError("Missing virtual NIC")
+            with socket.socket(socket.AF_UNIX) as terminal:
+                terminal.connect(str(serial))
+                terminal.sendall(b"\r")
+                deadline = time.monotonic() + 12
+                while time.monotonic() < deadline:
+                    if logfile.read_text(errors="replace").count("CloudNAS console ready.") >= 2:
+                        report["console_refresh"] = True
+                        break
+                    time.sleep(0.2)
+                else:
+                    raise RuntimeError("Local console did not answer Enter")
             with socket.socket(socket.AF_UNIX) as sock:
                 sock.connect(str(monitor))
                 sock.sendall(b"system_powerdown\n")

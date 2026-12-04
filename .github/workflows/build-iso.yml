@@ -9,6 +9,7 @@ on:
       - 'system/**'
       - 'scripts/iso.sh'
       - 'tests/vm/**'
+      - 'docs/testing/ISO_BUILD.md'
       - 'crates/**'
       - 'Cargo.*'
       - 'VERSION'
@@ -35,6 +36,12 @@ jobs:
           persist-credentials: false
       - name: Build twice and qualify BIOS and UEFI
         run: bash scripts/iso.sh
+      - name: Record image and qualification evidence
+        run: |
+          cd build/iso
+          cat *.iso.sha256 rebuild.sha256
+          jq '{source_commit,size_bytes,sha256}' build-provenance.json
+          jq '{firmware,accelerator,boot_seconds,console_refresh,exit_code,disks_unchanged:(.before==.after)}' tests/*.json
       - name: Upload diagnostic evidence
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
