@@ -1,21 +1,13 @@
-# Proposed architecture
+# CloudNAS architecture
 
-The intended target is an x86_64 Linux system. The only implemented crate is `cloudnas-core`, which currently supplies version metadata. The following boundaries describe planned components.
+Phase 02 defines an installable x86_64 distribution based on Debian 13 minimal, with systemd and Rust management components. The current implementation is the version metadata library in [cloudnas-core](../crates/cloudnas-core/src/lib.rs). The image, services and storage operations below are designs for subsequent milestones.
 
-| Component | Proposed responsibility |
+| Design | Decision and operating contract |
 | --- | --- |
-| Linux base | Boot, drivers, process isolation and filesystem primitives |
-| Rust management agent | Validate requests, coordinate jobs and report durable outcomes |
-| Privileged helpers | Perform narrowly authorized OS operations through restricted local interfaces |
-| REST API | Authenticate clients, authorize actions and expose job status |
-| Web desktop | Present system state and submit administrative requests through the API |
-| Local console | Support diagnostics and recovery when remote access is unavailable |
-| Storage subsystem | Inventory devices and manage pools and volumes with explicit destructive-action safeguards |
-| Network subsystem | Apply interface changes with a recovery path for lost connectivity |
-| Package subsystem | Verify package provenance and isolate installed services |
-| System updates | Verify updates and support rollback after failed activation |
-| Installer and recovery | Identify installation targets, protect existing data and restore a bootable system |
+| Distribution and component boundaries | [Linux base comparison](adr/0001-linux-base.md) and [eight OS layers](architecture/OS_FOUNDATION.md) |
+| Runtime and startup | [Runtime decision](adr/0002-system-runtime.md), [boot sequence](architecture/BOOT_PROCESS.md) and [service dependencies](architecture/SERVICE_MODEL.md) |
+| Administration | [Privilege decision](adr/0003-privilege-separation.md) and [initial threat model](architecture/SECURITY_MODEL.md) |
+| Persistence and recovery | [Storage decision](adr/0004-storage-layout.md), [system and data disks](architecture/STORAGE_LAYOUT.md) and [filesystem paths](architecture/FILESYSTEM_LAYOUT.md) |
+| Image delivery | [Build decision](adr/0005-build-strategy.md), [image inputs and outputs](architecture/BUILD_SYSTEM.md) and [VM acceptance plan](testing/VM_TEST_PLAN.md) |
 
-A typical proposed operation flows from the web desktop through the API to the management agent. The agent checks authorization before delegating a bounded operation to a helper with the necessary OS privileges. Clients should receive a job result they can query after reconnecting.
-
-Open decisions include the Linux base, boot layout, init system, storage backends, agent transport, identity provider, package format and rollback mechanism. Record rationale and recovery behavior before adopting any of them.
+The next deliverable is a bootable VM image with evidence of its provenance. Storage mutations, network administration, signed application packages, user interfaces and system updates have separate [milestones](ROADMAP.md).

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Recorded five OS foundation decisions and the VM acceptance plan for the first bootable image.
+
 ## [0.0.1]
 
 ### Added

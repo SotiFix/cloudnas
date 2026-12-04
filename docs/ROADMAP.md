@@ -5,8 +5,8 @@ Milestones are proposed engineering targets. Version numbers describe scope, wit
 | Milestone | Phase | Exit criterion |
 | --- | --- | --- |
 | 0.0.1 | 01 · Repository foundation | Workspace builds, version tests pass and CI and contribution policies exist |
-| 0.0.2 | 02 · System design | Review a Linux base proposal, privilege model and test strategy for an x86_64 VM |
-| 0.1.0 | Boot prototype | Boot a minimal image in a disposable VM and collect diagnostics |
+| 0.0.1 | 02 · OS foundation | [Design decisions](ARCHITECTURE.md) recorded for the base, boot, storage, services, build and VM qualification |
+| 0.1.0 target | 03 · Boot prototype | Build the first minimal ISO and pass the Phase 03 gates in the [VM test plan](testing/VM_TEST_PLAN.md) |
 | 0.2.0 | Agent and API | Authorize and audit a read-only inventory request |
 | 0.3.0 | Storage | Validate volume lifecycle and failure recovery on disposable disks |
 | 0.4.0 | Networking | Apply and recover network configuration in VM tests |
