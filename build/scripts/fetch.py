@@ -38,7 +38,7 @@ def metadata(archive, suite):
         signed = Path(tmp) / "Release"
         subprocess.run(["gpgv", "--keyring", KEYRING, "--output", signed, release], check=True)
         text = signed.read_text()
-    if f"\nCodename: {suite}\n" not in text or "\nOrigin: Debian\n" not in text:
+    if f"Codename: {suite}" not in text.splitlines() or "Origin: Debian" not in text.splitlines():
         raise ValueError(f"Unexpected archive identity for {suite}")
     index = "main/binary-amd64/Packages.xz"
     rows = text.split("\nSHA256:\n", 1)[1].split("\n")

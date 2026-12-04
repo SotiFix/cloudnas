@@ -45,9 +45,10 @@ rm -f "$root/var/lib/systemd/random-seed" "$root/var/cache/ldconfig/aux-cache"
 find "$root" -exec touch -h --date="@$SOURCE_DATE_EPOCH" {} +
 mksquashfs "$root" "$tree/live/filesystem.squashfs" -noappend -comp zstd -processors 2 -no-progress
 install -m644 system/config/grub.cfg "$tree/boot/grub/grub.cfg"
+(cd "$tree" && sha256sum live/*) > /out/components.sha256
 bash build/scripts/pack.sh "$tree" /out
 cd /out
 sha256sum CloudNAS-*.iso > "CloudNAS-$(cat /src/VERSION)-x86_64.iso.sha256"
-sha256sum -c *.sha256
+sha256sum -c *.iso.sha256
 cp /builder-packages build-tools.txt
 python3 /src/build/scripts/provenance.py

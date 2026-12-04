@@ -22,8 +22,8 @@ for n in 1 2; do
         -e SOURCE_SHA="$(git rev-parse HEAD)" -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
         -e BUILDER_ID="$tag" -v "$out/run$n:/out" "$tag" bash -ec 'mkdir /work; bash /src/build/scripts/assemble.sh'
 done
-cmp "$out/run1/"*.sha256 "$out/run2/"*.sha256 || { echo 'Independent builds differ' >&2; exit 1; }
-cp "$out/run2/"*.sha256 "$out/rebuild.sha256"
+cmp "$out/run1/"*.iso.sha256 "$out/run2/"*.iso.sha256 || { echo 'Independent builds differ' >&2; exit 1; }
+cp "$out/run2/"*.iso.sha256 "$out/rebuild.sha256"
 mv "$out"/run1/* "$out/"
 rm -rf "$out/run2"
 rmdir "$out/run1"
