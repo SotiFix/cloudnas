@@ -181,12 +181,8 @@ pub fn parse_cpuinfo(input: &str) -> Reading<CpuInfo> {
         let value = value.trim();
         match key.trim() {
             "processor" => {
-                value
-                    .parse::<u32>()
-                    .map_err(|_| ProbeError::InvalidData)?;
-                processors = processors
-                    .checked_add(1)
-                    .ok_or(ProbeError::LimitExceeded)?;
+                value.parse::<u32>().map_err(|_| ProbeError::InvalidData)?;
+                processors = processors.checked_add(1).ok_or(ProbeError::LimitExceeded)?;
             }
             "model name" if model.is_none() => {
                 if !value.is_empty() && !value.chars().any(char::is_control) {

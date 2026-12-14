@@ -64,7 +64,10 @@ fn show_hardware() -> ExitCode {
     match &inventory.memory {
         Ok(memory) => {
             println!("Memory total (bytes): {}", memory.total_bytes);
-            println!("Memory available (bytes): {}", display(&memory.available_bytes));
+            println!(
+                "Memory available (bytes): {}",
+                display(&memory.available_bytes)
+            );
         }
         Err(error) => println!("Memory: Unknown ({error})"),
     }

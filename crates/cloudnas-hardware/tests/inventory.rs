@@ -43,7 +43,10 @@ fn cpu_count_and_model() -> Result<(), ProbeError> {
     let cpu = parse_cpuinfo("processor : 0\nmodel name : Test CPU\n\nprocessor : 1\n")?;
     assert_eq!(cpu.logical_processors, 2);
     assert_eq!(cpu.model.as_deref(), Some("Test CPU"));
-    assert_eq!(parse_cpuinfo("model name : CPU"), Err(ProbeError::InvalidData));
+    assert_eq!(
+        parse_cpuinfo("model name : CPU"),
+        Err(ProbeError::InvalidData)
+    );
     Ok(())
 }
 
@@ -108,7 +111,10 @@ fn collects_partial_read_only_inventory() -> Result<(), ProbeError> {
 fn rejects_unsafe_directory_entries() {
     let mut fixture = Fixture::default();
     fixture.dir("/sys/class/block", &["../sda"]);
-    assert_eq!(collect(&fixture).block_devices, Err(ProbeError::InvalidData));
+    assert_eq!(
+        collect(&fixture).block_devices,
+        Err(ProbeError::InvalidData)
+    );
 }
 
 #[test]
