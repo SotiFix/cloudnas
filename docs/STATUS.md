@@ -53,3 +53,20 @@ Tested source SHA: 32ec2a1731e3e8ee08f86d2f374d4ef56aef1e5b. Linux x86-64 Ubuntu
 Read-only hardware crate, fixtures and CLI --hardware implemented; GitHub Actions validation pending. No disk mutation, no actual disk guard, no IP discovery/SMART or external command adapter yet. See docs/plans/FND-02.md. No branch promotion.
 
 First FND-02 CI [49251874817](https://github.com/SotiFix/cloudnas/actions/runs/49251874817) failed at rustfmt (four formatting differences); other steps skipped. Formatting corrected in subsequent commit; awaiting revalidation.
+
+## 2026-12-14 — FND-02 Actions repair (CN-001/009/012)
+Base development 0c79e2df6dc3414888c12c9d481c45b2edad103e. [Testing run 49252014785](https://github.com/SotiFix/cloudnas/actions/runs/49252014785)
+failed at Clippy after formatting passed. Reproduced clippy::collapsible_match locally.
+Moved CPU model validation into the match guard and added a regression test for empty,
+invalid and duplicate models. Pinned checkout v6.1.0 and upload-artifact v7.0.2 to their
+upstream commits for Node 24. The testing SHA gate and mandatory artifact upload remain in place.
+
+On a clean export of the fix (Debian 13 x86-64, Rust 1.98.1), cargo fmt --all -- --check,
+cargo clippy --workspace --all-targets --locked -- -D warnings, cargo test --workspace --locked
+(17 passed), cargo build --workspace --release --locked and CLI --version/--help/--hardware
+all exited 0. No ISO, QEMU or physical hardware tests. Verify the new SHA in Actions.
+
+[Build attempt 2](https://github.com/SotiFix/cloudnas/actions/runs/49250812630/attempts/2)
+for 32ec2a1 passed packaging and checksum verification but GitHub refused the upload again
+due to artifact storage quota. This repository reported zero artifacts and caches. After
+storage becomes available, retry the failed job on the current approved build candidate.

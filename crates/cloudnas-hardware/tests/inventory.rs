@@ -132,3 +132,12 @@ fn missing_sections_are_not_empty_success() {
     assert_eq!(inventory.interfaces, Err(ProbeError::Missing));
     assert_eq!(inventory.block_devices, Err(ProbeError::Missing));
 }
+
+#[test]
+fn cpu_model_skips_invalid_values_and_keeps_first_valid_model() -> Result<(), ProbeError> {
+    let cpu = parse_cpuinfo(
+        "processor: 0\nmodel name: \nmodel name: bad\x1b[0m\nmodel name: first\nmodel name: second",
+    )?;
+    assert_eq!(cpu.model.as_deref(), Some("first"));
+    Ok(())
+}

@@ -184,10 +184,10 @@ pub fn parse_cpuinfo(input: &str) -> Reading<CpuInfo> {
                 value.parse::<u32>().map_err(|_| ProbeError::InvalidData)?;
                 processors = processors.checked_add(1).ok_or(ProbeError::LimitExceeded)?;
             }
-            "model name" if model.is_none() => {
-                if !value.is_empty() && !value.chars().any(char::is_control) {
-                    model = Some(value.to_owned());
-                }
+            "model name"
+                if model.is_none() && !value.is_empty() && !value.chars().any(char::is_control) =>
+            {
+                model = Some(value.to_owned());
             }
             _ => {}
         }
