@@ -46,5 +46,5 @@ ISO and QEMU results require separate evidence.
   Only the command shape and fixture responses were tested. Physical SMART remains unverified.
 - [x] Reviewed declared Rust versions and licenses via `cargo metadata --locked`. Locked JSON
   dependencies declare Rust 1.71 or earlier. Include third-party notices before distribution.
-- [ ] Verify GitHub Actions on the exact development commit after authorized submission.
+- [x] [Development CI](https://github.com/SotiFix/cloudnas/actions/runs/49258725946) passed at 8dcd518.
   See [STATUS](../STATUS.md) for commands, counts, pending validation and next task.

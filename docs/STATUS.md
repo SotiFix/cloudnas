@@ -14,14 +14,15 @@ The initial handbook established the engineering contract. The Rust foundation n
 | WEB-DESKTOP-01 | NOT STARTED | D-001..D-016 NOT RUN |
 | WEB-DS-01 / WEB-UX-01 | NOT STARTED | W-001..W-018 NOT RUN |
 | FND-01 | CODE PASS | Intermediate uploads disabled by owner decision. Verify SHA256SUMS on the runner. |
-| FND-02 | LOCAL PASS / CI PENDING | Linux inventory, optional identifiers, typed command runner, address CLI, fixture-tested SMART health |
+| FND-02 | LOCAL AND CI PASS | Linux inventory, optional identifiers, typed command runner, address CLI, fixture-tested SMART health |
+| UI-01 | LOCAL PASS | Pure console input, scene layout and test renderer. No live DCUI. |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
-| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 30 tests, release build and CLI smoke checks |
+| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 41 tests, release build and CLI smoke checks |
 | QEMU/physical tests | NOT RUN | image absent |
 | Releases | none at baseline | no ISO |
 
 ## Next safe action
-Verify FND-02 in Actions on the exact submitted development SHA. UI-01 (console layout, theme, input and test renderer) can proceed independently. SAFE-01 needs a device graph and fresh identity checks before any storage authorization. Keep all disk tests on disposable virtual fixtures.
+Verify UI-01 in Actions. Start UI-02 with an isolated terminal backend, restoration tests and a VM acceptance plan. SAFE-01 needs a device graph and fresh identity checks before any storage authorization. Keep all disk tests on disposable virtual fixtures.
 
 ## 2026-12-14 — FND-01 intermediate build policy (CN-012/013)
 Base development 04d25b7. The owner chose verification without storing intermediate binaries.
@@ -124,3 +125,20 @@ probes are still local (30 tests) and are excluded from this candidate (17 tests
 1da2946. The build verified checksums on the runner and uploaded zero artifacts as requested.
 This supersedes the old quota retry instructions. The FND-02 changes above passed the same
 local workspace checks again (30 tests) and will be checked separately on development.
+
+
+## Handoff 2026-12-14 — UI-01, CN-001/002/003/007/009/015
+Base development 8dcd5182ff615fe7b34449fd22ec7bf249ffde72. [FND-02 CI](https://github.com/SotiFix/cloudnas/actions/runs/49258725946)
+passed including the real Linux address smoke. SMART remains fixture-only.
+Added crates/cloudnas-console-engine, workspace dependency pins, a development SVG
+example, tests and [plan](plans/UI-01.md). README documents reproduction.
+The scene engine handles English layout, navigation, display bounds, unavailable
+services and authentication request correlation. It has no OS command execution.
+
+Debian 13 x86-64, Rust 1.98.1 local PASS: `cargo fmt --all -- --check`,
+`cargo clippy --workspace --all-targets --locked -- -D warnings`,
+`cargo test --workspace --locked` (41 passed, 0 failed or ignored),
+`cargo build --workspace --release --locked` and CLI --version/--help/--hardware/--addresses.
+Inspected preview modes welcome/auth/menu/power. NOT RUN: real PAM, kernel console,
+QEMU boot, physical displays, owner visual signoff and end-to-end T-014/015.
+These require additional implementation or review. Next task UI-02. No release.

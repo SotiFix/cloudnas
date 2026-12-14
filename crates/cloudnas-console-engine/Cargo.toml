@@ -1,0 +1,18 @@
+[package]
+name = "cloudnas-console-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[dependencies]
+cloudnas-core = { path = "../cloudnas-core" }
+unicode-segmentation.workspace = true
+unicode-width.workspace = true
+
+[dev-dependencies]
+cloudnas-hardware = { path = "../cloudnas-hardware" }
+
+[lints]
+workspace = true

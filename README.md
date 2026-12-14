@@ -32,3 +32,15 @@ current Linux network namespace, including loopback. It does not check reachabil
 Keep this output private. The regular `--hardware` report omits IPs, MACs, WWIDs and serials.
 
 Both commands work without smartmontools. Neither issues SMART requests or opens disk nodes.
+
+## Console engine preview (UI-01)
+Generate a static 800×600 SVG on Linux from the workspace root:
+
+```sh
+cargo run --quiet --locked -p cloudnas-console-engine --example preview -- welcome > /tmp/cloudnas-welcome.svg
+```
+
+Choose `welcome`, `auth`, `menu` or `power`. The example reads the visible CPU and
+memory inventory. Only the example simulates an authentication response for the two
+protected layouts. No credentials, terminal control, network changes or power operations.
+See the [UI-01 plan](docs/plans/UI-01.md) and [console specification](docs/DCUI.md).
