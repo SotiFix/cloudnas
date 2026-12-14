@@ -5,7 +5,7 @@ Applies to the entire repository, including Codex, other coding assistants and h
 ## Non-negotiable owner requirements
 - Own product code in Rust. Linux/Debian is the base, not a custom kernel; use existing system utilities where appropriate.
 - ESXi 8.0 is the independent visual and interaction reference for bootloader, startup, installer, DCUI, diagnostic consoles, recovery and shutdown. Replace gray with #003B7E and yellow with #0093D1; retain black/white and existing interaction patterns. English console. CloudNAS branding only. No proprietary VMware/Synology code, fonts, graphics or firmware.
-- DSM/Xpenology is the NAS functionality reference, not a dependency.
+- DSM/Xpenology is the NAS functionality and browser desktop interaction reference, not a dependency.
 - Web UI must follow Material 3 Expressive (CN-016), with DSM/Xpenology desktop behavior (CN-017), not DSM visual assets or ESXi web styling. Read docs/WEB-DESIGN-SYSTEM.md, WEB-COMPONENTS.md, WEB-DESKTOP.md and WEB-UX-FLOWS.md before frontend work. Use shared semantic tokens, adaptive layouts, local assets, accessible light/dark themes and real backend states. Keep DCUI styling unchanged.
 - Install to USB, SATA, SAS or NVMe, including the very same USB from which the installer started. Fully detach the source after verified RAM copy before allowing overwrite. Offline installation.
 - Reserve the entire physical system device, irrespective of free capacity. Never offer it for user storage, RAID, cache, spare, swap, apps, containers or VMs. Deny at the privileged backend, not just UI.

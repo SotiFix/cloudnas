@@ -18,7 +18,7 @@ Owner-fixed requirements are in REQUIREMENTS and are not negotiable without expl
 | ADR-012 | CSAL for own code, third-party license separation | existing LICENSE; compliance review |
 | ADR-013 | English DCUI; Ukrainian/English web | console direction; web proposed |
 | ADR-014 | Signed bundles, boot trust and optional Secure Boot | proposed; signing policy pending |
-| ADR-015 | Material 3 Expressive for Web UI only; DSM functionality reference; ESXi console unchanged | owner direction 2026-12-14 |
+| ADR-015 | Material 3 Expressive for Web UI only; DSM functionality and desktop behavior reference (see ADR-017); ESXi console unchanged | owner direction 2026-12-14 |
 | ADR-016 | Shared semantic CSS tokens, native HTML, Rust/Leptos candidate, DSM-style multi-window desktop shell (revised by ADR-017), offline local assets; avoid mandatory maintenance-mode Material Web dependency | proposed; validate accessibility, bundle size and component feasibility |
 | ADR-017 | DSM-style desktop behavior with Material 3 Expressive visuals; floating windows mandatory; compact full-screen adaptation; supersedes route-based shell proposal | owner direction 2026-12-14; exact window mechanics proposed |
 
