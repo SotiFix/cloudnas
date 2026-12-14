@@ -14,13 +14,14 @@ This documentation commit establishes the engineering contract only. It does not
 | WEB-DESKTOP-01 | NOT STARTED | D-001..D-016 NOT RUN |
 | WEB-DS-01 / WEB-UX-01 | NOT STARTED | W-001..W-018 NOT RUN |
 | FND-01 | CODE PASS / ARTIFACT BLOCKED | 9 tests pass; build compiled; GitHub artifact quota exhausted |
-| All subsequent roadmap tasks | NOT STARTED | dependencies pending |
+| FND-02 | PARTIAL / VALIDATION PENDING | Read-only procfs/sysfs inventory and CLI; external command adapter and advanced probes deferred |
+| Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
 | Cargo checks | NOT RUN at commit preparation | local Rust/Cargo unavailable; GitHub Actions required |
 | QEMU/physical tests | NOT RUN | image absent |
 | Releases | none at baseline | no ISO |
 
 ## Next safe action
-On development inspect actual current state; unblock artifact storage and retry failed build job for tested SHA. Code checks passed. Proceed to FND-02 after the foundation gate is accepted. Preserve license and banner, no other branches. No physical disk operations. Use docs/ROADMAP.md and PLANS.md.
+Verify FND-02 inventory checks on development and record results. Complete FND-02 advanced probes and typed command adapter before SAFE-01; UI-01 can proceed independently. FND-01 artifact quota remains blocked separately. Preserve license and banner, no other branches. No physical disk operations. Use docs/ROADMAP.md and PLANS.md.
 
 ## Handoff log template
 Date / agent or human:
@@ -47,3 +48,6 @@ Base c092be18229fbbbdbda31ee91c9ffca96b209972. Minimal dependency-free Rust work
 
 ## FND-01 validation evidence — 2026-12-14
 Tested source SHA: 32ec2a1731e3e8ee08f86d2f374d4ef56aef1e5b. Linux x86-64 Ubuntu 24.04, Rust 1.98.1. Development [run 49250752289](https://github.com/SotiFix/cloudnas/actions/runs/49250752289) PASS; testing [run 49250807566](https://github.com/SotiFix/cloudnas/actions/runs/49250807566) PASS: fmt, Clippy -D warnings, 9 tests (6 unit, 3 integration), release compilation and CLI smoke. Build [run 49250812630](https://github.com/SotiFix/cloudnas/actions/runs/49250812630): exact-SHA testing gate PASS; repeated checks PASS; release compilation PASS; package and SHA256 verification PASS; artifact upload FAIL (GitHub Actions artifact storage quota exhausted). No downloadable artifact. FND-01 code gate passed; artifact-delivery gate BLOCKED until quota restored and build job retried. Do not mark full pipeline green. No ISO or hardware tests. Existing testing/build refs point at tested SHA; releases unchanged. This evidence-only documentation commit is on development. Next: restore storage quota, rerun failed build job for tested SHA; then FND-02. Node20 deprecation warning from pinned actions observed; evaluate newer verified pins separately.
+
+## Handoff 2026-12-14 — FND-02 inventory slice
+Read-only hardware crate, fixtures and CLI --hardware implemented; GitHub Actions validation pending. No disk mutation, no actual disk guard, no IP discovery/SMART or external command adapter yet. See docs/plans/FND-02.md. No branch promotion.\n

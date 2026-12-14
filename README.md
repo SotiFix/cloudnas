@@ -22,3 +22,6 @@ Branch flow: development → testing → build → releases. Read AGENTS.md befo
 Run with the pinned rust-toolchain.toml: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cargo build --workspace --release --locked`. `cargo run -p cloudnas-cli -- --version` prints the actual development version. This is not a NAS OS yet.
 
 GitHub Actions: [testing](https://github.com/SotiFix/cloudnas/actions/workflows/testing.yml), [build](https://github.com/SotiFix/cloudnas/actions/workflows/build.yml).
+
+## Read-only hardware inventory
+On Linux: `cargo run -p cloudnas-cli -- --hardware`. Reports real procfs/sysfs CPU, RAM, kernel, DMI, network interfaces and block device attributes. Unknown values are explicit. This does not authorize disks or perform any changes. See [FND-02 plan](docs/plans/FND-02.md).

@@ -7,11 +7,19 @@ name = "cloudnas-cli"
 version = "0.0.1"
 dependencies = [
  "cloudnas-core",
+ "cloudnas-hardware",
  "cloudnas-protocol",
 ]
 
 [[package]]
 name = "cloudnas-core"
+version = "0.0.1"
+dependencies = [
+ "cloudnas-protocol",
+]
+
+[[package]]
+name = "cloudnas-hardware"
 version = "0.0.1"
 dependencies = [
  "cloudnas-protocol",

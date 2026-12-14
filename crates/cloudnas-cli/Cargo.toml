@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 cloudnas-core = { path = "../cloudnas-core" }
+cloudnas-hardware = { path = "../cloudnas-hardware" }
 cloudnas-protocol = { path = "../cloudnas-protocol" }
 
 [[bin]]

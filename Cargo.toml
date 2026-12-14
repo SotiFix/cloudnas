@@ -1,5 +1,10 @@
 [workspace]
-members = ["crates/cloudnas-protocol", "crates/cloudnas-core", "crates/cloudnas-cli"]
+members = [
+    "crates/cloudnas-protocol",
+    "crates/cloudnas-core",
+    "crates/cloudnas-hardware",
+    "crates/cloudnas-cli",
+]
 resolver = "2"
 
 [workspace.package]
