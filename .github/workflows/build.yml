@@ -1,0 +1,82 @@
+name: CloudNAS Build
+
+on:
+  push:
+    branches: [build]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  verify-testing:
+    name: Require successful testing of exact commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check testing branch workflow result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/testing.yml/runs" \
+              -f branch=testing -f head_sha="$GITHUB_SHA" -f event=push -f per_page=20)
+            conclusion=$(jq -r --arg sha "$GITHUB_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "testing")] | sort_by(.run_number) | last | .conclusion // "pending"' <<< "$runs")
+            case "$conclusion" in
+              success) echo "Testing passed for $GITHUB_SHA"; exit 0 ;;
+              pending) echo "No completed testing run yet (attempt $attempt/30)" ;;
+              *) echo "::error::Testing conclusion: $conclusion"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::No successful testing run for the exact commit."
+          exit 1
+
+  build:
+    name: Build foundation artifact
+    needs: verify-testing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Toolchain and checks
+        run: |
+          rustup show
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+      - name: Compile release
+        run: cargo build --workspace --release --locked
+      - name: Package foundation binary and provenance
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          install -m 0755 target/release/cloudnas dist/cloudnas
+          cp LICENSE dist/LICENSE
+          ./dist/cloudnas --version
+          {
+            printf 'source_sha=%s\n' "$GITHUB_SHA"
+            printf 'kind=foundation-cli-not-iso\n'
+            rustc --version --verbose
+            cargo --version
+          } > dist/BUILD-INFO.txt
+          (cd dist && sha256sum cloudnas LICENSE BUILD-INFO.txt > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - name: Upload development artifact (not an OS image)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cloudnas-foundation-linux-amd64-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

@@ -16,3 +16,6 @@ ci.yml (push/PR), integration.yml, security.yml, build-rootfs.yml, build-iso.yml
 
 ## Manual reproduction
 Provide build commands only after scripts exist, with exact host dependencies and disk/RAM budget. Document clean build, incremental build, VM boot, offline USB install, verification checksums, troubleshooting and recovery. No need for Rust/toolchains on installed NAS. Physical-hardware release signoff (BIOS, UEFI, USB, SATA/NVMe, NIC, IPMI/console) separate from CI. CI alone is insufficient for stable.
+
+## Foundation workflows (FND-01)
+.github/workflows/testing.yml runs on pushes to development/testing and PRs targeting either; format, clippy, locked tests, release compilation and CLI smoke. .github/workflows/build.yml runs on build pushes, checks successful testing push for exact SHA via read-only Actions API (bounded wait), repeats checks, packages foundation CLI with LICENSE, SHA256SUMS and BUILD-INFO, retains artifact 7 days. No ISO/release. Initial bootstrap may fast-forward testing/build to same candidate to install workflows; build job remains gated. Subsequent promotions are explicit, after successful testing; no auto-push or PAT. If default-branch-only manual dispatch is unavailable, use authorized pushes to relevant branch. Do not modify releases. No GitHub Actions results claimed before observation.

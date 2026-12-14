@@ -1,0 +1,14 @@
+/target/
+/dist/
+/out/
+*.iso
+*.qcow2
+*.raw
+*.img
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+__pycache__/

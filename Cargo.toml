@@ -1,0 +1,13 @@
+[workspace]
+members = ["crates/cloudnas-protocol", "crates/cloudnas-core", "crates/cloudnas-cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.85"
+license-file = "LICENSE"
+repository = "https://github.com/SotiFix/cloudnas"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

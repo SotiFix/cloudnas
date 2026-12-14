@@ -6,7 +6,7 @@
 
 Independent NAS operating system by SotiFix. Rust management stack on Linux, ESXi-inspired boot/installer/DCUI and DSM-inspired storage functionality. Source available under [CSAL 1.0](LICENSE).
 
-**Status: design / pre-implementation. No installable release yet.**
+**Status: Rust foundation / validation pending. No installable release yet.**
 
 ## Developer documentation
 - [Engineering handbook](docs/README.md)
@@ -17,3 +17,8 @@ Independent NAS operating system by SotiFix. Rust management stack on Linux, ESX
 - [Current implementation status and next task](docs/STATUS.md)
 
 Branch flow: development → testing → build → releases. Read AGENTS.md before modifying code. No proprietary VMware/Synology code or assets.
+
+## Foundation checks
+Run with the pinned rust-toolchain.toml: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cargo build --workspace --release --locked`. `cargo run -p cloudnas-cli -- --version` prints the actual development version. This is not a NAS OS yet.
+
+GitHub Actions: [testing](https://github.com/SotiFix/cloudnas/actions/workflows/testing.yml), [build](https://github.com/SotiFix/cloudnas/actions/workflows/build.yml).

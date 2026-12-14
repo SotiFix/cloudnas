@@ -13,14 +13,14 @@ This documentation commit establishes the engineering contract only. It does not
 | DOC-03 | DSM-style desktop interaction contract added | CN-017; WEB-DESKTOP; documentation only |
 | WEB-DESKTOP-01 | NOT STARTED | D-001..D-016 NOT RUN |
 | WEB-DS-01 / WEB-UX-01 | NOT STARTED | W-001..W-018 NOT RUN |
-| FND-01 | NOT STARTED | next actionable task |
+| FND-01 | IMPLEMENTED, VALIDATION PENDING | Workspace and CLI, tests, CI; remote execution not yet verified |
 | All subsequent roadmap tasks | NOT STARTED | dependencies pending |
-| Cargo checks | NOT RUN | workspace absent |
+| Cargo checks | NOT RUN at commit preparation | local Rust/Cargo unavailable; GitHub Actions required |
 | QEMU/physical tests | NOT RUN | image absent |
 | Releases | none at baseline | no ISO |
 
 ## Next safe action
-On development inspect actual current state; implement FND-01 only: minimal working workspace with typed protocol/core foundation and tests, pinned toolchain, gitignore and CI proposal/implementation as permissions allow. Run checks and report evidence. Preserve license and banner, no other branches. No physical disk operations. Use docs/ROADMAP.md and PLANS.md.
+On development inspect actual current state; verify FND-01 GitHub Actions results, fix failures, record evidence. Proceed to FND-02 only when the foundation gate passes. Preserve license and banner, no other branches. No physical disk operations. Use docs/ROADMAP.md and PLANS.md.
 
 ## Handoff log template
 Date / agent or human:
@@ -41,3 +41,6 @@ Base development bfe298cc0980ef57943cacba5f326aa491e71dbc. Owner requested Mater
 
 ## Handoff 2026-12-14 — DOC-03
 Base 17198f8e4d637516fa275d1f98eefd855e0e30ec. Owner clarified web desktop like Xpenology, styled Material 3 Expressive. Supersedes route-based shell proposal; retains colors, DCUI and safety. Window state, taskbar/launcher/widgets, personalization and adaptive contract documented. No code or browser tests. Next remains FND-01. WEB-DESKTOP-01 precedes WEB-01.
+
+## Handoff 2026-12-14 — FND-01
+Base c092be18229fbbbdbda31ee91c9ffca96b209972. Minimal dependency-free Rust workspace, pure protocol/core types, CLI version/help, tests and two workflow definitions prepared. Rust pinned to 1.98.1; local compilation NOT RUN (Rust unavailable). Workflow results must be verified separately. No ISO, no disk writes, no actual DCUI or storage guard. See docs/plans/FND-01.md.

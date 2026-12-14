@@ -1,0 +1,13 @@
+[package]
+name = "cloudnas-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[dependencies]
+cloudnas-protocol = { path = "../cloudnas-protocol" }
+
+[lints]
+workspace = true
