@@ -17,3 +17,11 @@ Use official docs and installed tool versions; links are reference starting poin
 - QEMU: https://www.qemu.org/docs/master/
 - GitHub Actions: https://docs.github.com/en/actions
 - Project license: [CSAL 1.0](../LICENSE). Third-party licenses are not replaced by CSAL; retain notices, source/offers and other obligations as applicable. Review GPL/LGPL/AGPL linking/distribution and firmware rights before releasing ISO. Do not describe CloudNAS as OSI open source merely because source is available.
+
+## Web UI — Material 3 Expressive
+- Material Design 3: https://m3.material.io/ (design guidance)
+- Google expressive design principles: https://developer.android.com/design/ui/wear/guides/get-started/apply (Wear-specific examples, adapt principles rather than layouts)
+- Adaptive layouts: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout
+- Material Web: https://material-web.dev/ (maintenance mode noted 2026-12-14); token theming https://material-web.dev/theming/material-theming/
+- WCAG 2.2: https://www.w3.org/TR/WCAG22/ ; ARIA Authoring Practices https://www.w3.org/WAI/ARIA/apg/
+- Leptos: https://book.leptos.dev/ ; review current releases and licenses before pinning.

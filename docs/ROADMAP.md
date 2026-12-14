@@ -21,7 +21,9 @@ Every task needs code, tests, docs and evidence. All tasks initially NOT STARTED
 | CORE-01 | Config/jobs/events/RBAC and API agent | FND-02, SAFE-01 | T-038 |
 | STOR-01 | Basic/RAID1, LVM, EXT4/Btrfs with guard | CORE-01 | T-024..028 |
 | STOR-02 | Remaining standard RAID, monitoring, replacement | STOR-01 | degradation/rebuild matrix |
-| WEB-01 | HTTPS setup, desktop, Control Panel and Storage Manager | CORE-01, STOR-01 | authorized end-to-end |
+| WEB-DS-01 | Material 3 Expressive tokens, component gallery, light/dark, responsive shell, accessibility primitives | FND-01 | W-001..006, W-015/016, owner baseline review |
+| WEB-01 | HTTPS setup, adaptive workspace, Control Panel and Storage Manager | CORE-01, STOR-01, WEB-DS-01 | authorized end-to-end; W-007..010/012/014/018 |
+| WEB-UX-01 | Complete feature states, monitoring/jobs/alerts, locale and performance/accessibility validation | WEB-01 | remaining applicable W-series tests |
 | FILE-01 | Users/shares SMB/NFS, File Manager | WEB-01 | T-030 |
 | PROTECT-01 | Snapshots, backup, restore, UPS | FILE-01 | T-031 |
 | UPD-01 | Signed A/B update, config migration, recovery | SYS-01, CORE-01 | T-032..037 |

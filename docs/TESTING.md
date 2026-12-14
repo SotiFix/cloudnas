@@ -48,6 +48,9 @@ Evidence statuses: NOT RUN, PASS, FAIL, BLOCKED. Record source SHA, image digest
 | T-041 | physical hardware | owner signoff for target firmware/media/NIC/display |
 | T-042 | release provenance | hashes, SBOM, licenses, signed artifact, exact tested source |
 
+## Web UI gate (CN-016)
+The W-001..W-018 matrix in [WEB-UX-FLOWS.md](WEB-UX-FLOWS.md) supplements T-series tests; applies before stable publication of each supported web feature. Material 3 Expressive visual baselines, accessibility, local/offline resources, keyboard, responsive behavior, actual backend safety, stale/error/reconnect states and owner review required. No fixture-only evidence for mutations. All W-series initially NOT RUN.
+
 ## Harness
 QEMU with disposable qcow2/raw disks, explicit device topology and serials, virtio/USB/SATA/NVMe variants. No host device passthrough. Use snapshots for failure injection, QMP for keyboard/screenshots/power cut, serial logs or test-only machine-readable events, guest agent only in test image if necessary. Test-only controls unavailable in production image. Hash full canary images (including partition boundaries and contents) before/after, not just first sector. For same USB, verify initial ISO stored on writable USB disk, not attached CD. Reboot with exact target and no external installer. Check DCUI and read actual kernel/mount state. Test fail closed with malicious paths, malformed metadata, timeout and stale generations. Set bounded timeouts and capture evidence on failure.
 

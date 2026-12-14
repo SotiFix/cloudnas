@@ -1,5 +1,5 @@
 # CloudNAS — engineering handbook
-Revision 1 | 2026-12-14 | Initial specification, implementation not started at baseline.
+Revision 2 | 2026-12-14 | Material 3 Expressive Web UI specification added; implementation not started.
 
 This handbook is the persistent shared context for SotiFix, Codex, ChatGPT and any engineer. No prior chat is required. Requirements are binding project direction; proposed implementation details require validation. Read in order:
 
@@ -12,7 +12,10 @@ This handbook is the persistent shared context for SotiFix, Codex, ChatGPT and a
 | [SYSTEM-DEVICE-UPDATE](SYSTEM-DEVICE-UPDATE.md) | Partitioning, USB wear, A/B and recovery |
 | [STORAGE](STORAGE.md) | Disk guard, RAID, filesystems, migration |
 | [NETWORK-SECURITY](NETWORK-SECURITY.md) | Network, identity, privilege, security |
-| [WEB-APPLICATIONS](WEB-APPLICATIONS.md) | NAS desktop, services, packages |
+| [WEB-APPLICATIONS](WEB-APPLICATIONS.md) | NAS workspace, services, packages |
+| [WEB-DESIGN-SYSTEM](WEB-DESIGN-SYSTEM.md) | Material 3 Expressive tokens, themes, shape, motion, adaptive layout and accessibility |
+| [WEB-COMPONENTS](WEB-COMPONENTS.md) | Shared component contract, navigation, dashboard and frontend structure |
+| [WEB-UX-FLOWS](WEB-UX-FLOWS.md) | Screen flows, safe jobs, offline behavior, browser and accessibility acceptance |
 | [DEVELOPMENT](DEVELOPMENT.md) | Developer setup, standards, Git, handoff |
 | [BUILD-CI-RELEASE](BUILD-CI-RELEASE.md) | Image pipeline, CI and releases |
 | [TESTING](TESTING.md) | Acceptance matrix, failure tests |
