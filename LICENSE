@@ -1,0 +1,397 @@
+CLOUDNAS SOURCE AVAILABLE LICENSE (CSAL)
+Version 1.0 - December 2026
+
+Copyright (c) 2026 SotiFix.
+All rights reserved except as expressly granted under this License.
+
+======================================================================
+
+1. INTRODUCTION
+
+CloudNAS is a source-available operating system developed and maintained
+by SotiFix.
+
+This License establishes the terms and conditions under which
+individuals, organizations, businesses, educational institutions, and
+other entities may use, access, inspect, distribute, and contribute to
+CloudNAS.
+
+The purpose of this License is to encourage transparency, community
+participation, technological development, and collaboration while
+preserving the integrity, identity, and official development of the
+CloudNAS project.
+
+2. DEFINITIONS
+
+"Software" means the CloudNAS software and associated materials expressly
+licensed under this License.
+
+"Licensor" means SotiFix or the applicable copyright holder authorized to
+grant this License.
+
+"User" means any individual or legal entity exercising rights under this
+License.
+
+"Contributor" means any individual or legal entity submitting
+contributions to the CloudNAS project.
+
+"Contribution" means any proposed modification, correction, improvement,
+feature, documentation, or other material submitted for inclusion in
+CloudNAS.
+
+"Official Release" means a version of CloudNAS published or expressly
+authorized by SotiFix.
+
+"Modified Version" means any altered or derivative version of the
+Software covered by this License.
+
+3. GRANT OF LICENSE
+
+Subject to compliance with this License, the Licensor grants every User
+a worldwide, royalty-free, non-exclusive license to:
+
+  1. Download and install CloudNAS.
+  2. Use CloudNAS for personal, educational, research, commercial, and
+     enterprise purposes.
+  3. Operate CloudNAS on physical hardware, virtual machines, and cloud
+     infrastructure.
+  4. Install and operate CloudNAS on an unlimited number of devices.
+  5. Access, inspect, and study the publicly available source code.
+  6. Create backup copies of the Software.
+  7. Distribute unmodified copies of Official Releases.
+  8. Report bugs, security vulnerabilities, and technical issues.
+  9. Propose improvements and new functionality.
+ 10. Create modifications exclusively for development, testing,
+     evaluation, and contribution to the official CloudNAS project.
+
+No mandatory licensing fee is required to exercise these rights.
+
+4. SOURCE CODE ACCESS
+
+The CloudNAS source code may be made publicly available through
+repositories managed or authorized by SotiFix.
+
+Users are permitted to:
+
+  - Read and analyze the source code.
+  - Study the architecture and implementation of CloudNAS.
+  - Perform security audits and technical evaluations.
+  - Clone the official repository.
+  - Create development branches and repository forks exclusively for
+    testing and submitting contributions.
+  - Submit patches, improvements, and pull requests.
+
+Access to the source code does not constitute a transfer of copyright,
+ownership, or unrestricted rights to create and distribute derivative
+products.
+
+5. COMMUNITY CONTRIBUTIONS
+
+SotiFix encourages community participation in the development of
+CloudNAS.
+
+Contributors may submit:
+
+  - Bug fixes.
+  - Security patches.
+  - Performance improvements.
+  - Hardware compatibility improvements.
+  - Device drivers.
+  - New features and modules.
+  - User interface improvements.
+  - Documentation.
+  - Translations and localization.
+  - Automated tests.
+  - Architectural improvements.
+
+All Contributions are subject to review and approval by authorized
+CloudNAS maintainers.
+
+SotiFix reserves the right to accept, reject, modify, postpone, or remove
+any Contribution.
+
+Submission of a Contribution does not guarantee its acceptance or
+inclusion in an Official Release.
+
+6. CONTRIBUTION LICENSING
+
+By intentionally submitting a Contribution for inclusion in CloudNAS,
+the Contributor grants SotiFix a worldwide, perpetual, irrevocable,
+non-exclusive, royalty-free, transferable, and sublicensable copyright
+license to:
+
+  - Use and reproduce the Contribution.
+  - Modify and adapt the Contribution.
+  - Integrate the Contribution into CloudNAS.
+  - Publish and distribute the Contribution.
+  - Create derivative works incorporating the Contribution.
+  - Sublicense and distribute the Contribution under applicable
+    licensing terms.
+  - Include the Contribution in commercial products and services.
+
+Contributors retain ownership of their original Contributions.
+
+Each Contributor represents that they have the necessary rights and
+permissions to submit their Contribution and grant the rights described
+in this section.
+
+Third-party material included in a Contribution must be clearly
+identified and accompanied by its applicable licensing information.
+
+7. RESTRICTIONS
+
+Unless expressly authorized in writing by SotiFix or otherwise permitted
+by applicable law, Users may not:
+
+  1. Publish or distribute unauthorized Modified Versions of the
+     Software.
+  2. Create independent operating systems or competing software products
+     using the protected CloudNAS source code.
+  3. Incorporate protected CloudNAS source code into unrelated software
+     products.
+  4. Use development forks as independently maintained software
+     distributions.
+  5. Operate Modified Versions in production environments outside the
+     authorized CloudNAS development process.
+  6. Remove or alter copyright, attribution, licensing, or ownership
+     notices.
+  7. Represent unofficial software as an Official Release.
+  8. Claim ownership of the original CloudNAS software.
+  9. Repackage or rebrand the Software as an independently developed
+     product.
+ 10. Sublicense the Software except where expressly permitted by this
+     License.
+
+These restrictions do not prohibit the independent development of
+software that does not incorporate protected CloudNAS material.
+
+8. REDISTRIBUTION
+
+Users may redistribute unmodified Official Releases of CloudNAS,
+provided that:
+
+  - The Software remains unmodified.
+  - All copyright and attribution notices are preserved.
+  - A complete copy of this License is included.
+  - Applicable third-party license notices are preserved.
+  - The distribution is not misrepresented as being operated or
+    officially supported by SotiFix.
+  - Recipients are informed of the applicable licensing terms.
+
+Redistribution of Modified Versions requires prior written authorization
+from SotiFix, except where expressly permitted under Section 4 for
+contribution purposes.
+
+9. COMMERCIAL AND ENTERPRISE USE
+
+CloudNAS may be used without a mandatory licensing fee by:
+
+  - Individuals.
+  - Small businesses.
+  - Commercial organizations.
+  - Enterprises.
+  - Educational institutions.
+  - Government organizations.
+  - Data centers.
+  - Hosting providers.
+  - Cloud service providers.
+
+Users may provide commercial installation, configuration,
+administration, hosting, maintenance, and technical support services
+involving authorized CloudNAS releases.
+
+Commercial use does not grant additional ownership, modification,
+redistribution, or trademark rights.
+
+SotiFix may separately offer paid support, professional services,
+commercial agreements, and additional products.
+
+10. INTELLECTUAL PROPERTY
+
+All intellectual property rights in the original CloudNAS material
+remain with their respective copyright holders.
+
+No ownership rights are transferred under this License.
+
+All rights not expressly granted are reserved by their respective owners.
+
+11. TRADEMARKS AND BRANDING
+
+This License does not grant unrestricted rights to use the following
+names, marks, or branding materials:
+
+  - CloudNAS.
+  - SotiFix.
+  - CloudNAS logos.
+  - SotiFix logos.
+  - Official product identities.
+  - Official visual branding and promotional materials.
+
+Users may use these names for accurate identification of the Software
+and its origin, provided that such use does not falsely imply
+sponsorship, endorsement, partnership, or official authorization.
+
+Any other use requiring trademark or copyright permission must be
+expressly authorized by the applicable rights holder.
+
+12. OFFICIAL DEVELOPMENT AND GOVERNANCE
+
+SotiFix retains authority over the official CloudNAS project, including:
+
+  - Project architecture.
+  - Development direction.
+  - Technical standards.
+  - Source code integration.
+  - Repository management.
+  - Release schedules.
+  - Security policies.
+  - Official documentation.
+  - Product identity.
+  - Licensing of material for which it holds sufficient rights.
+  - Official version numbering.
+
+Only SotiFix and its authorized maintainers may designate a release as
+an Official Release of CloudNAS.
+
+13. THIRD-PARTY SOFTWARE
+
+CloudNAS may incorporate or distribute third-party software, including
+components licensed under:
+
+  - GNU General Public License (GPL).
+  - GNU Lesser General Public License (LGPL).
+  - GNU Affero General Public License (AGPL).
+  - Apache License 2.0.
+  - MIT License.
+  - BSD Licenses.
+  - Mozilla Public License.
+  - Other applicable software licenses.
+
+Each third-party component remains subject to its respective license.
+
+Nothing in this License shall restrict, replace, or invalidate rights
+granted under applicable third-party licenses.
+
+Where another license governs a component or combined work and requires
+different terms, those terms shall prevail to the extent required.
+
+The restrictions of this License apply only to material that the
+Licensor has the legal authority to license under these terms.
+
+14. SECURITY AND RESPONSIBLE DISCLOSURE
+
+Users are encouraged to report security vulnerabilities through the
+official CloudNAS communication channels.
+
+Good-faith security research, source code auditing, and vulnerability
+testing on systems for which the researcher has authorization are
+permitted.
+
+This License does not authorize unauthorized access to computer systems,
+networks, services, or data belonging to other parties.
+
+15. SUPPORT AND MAINTENANCE
+
+SotiFix is not obligated to provide:
+
+  - Technical support.
+  - Software updates.
+  - Security patches.
+  - Hardware compatibility.
+  - Maintenance services.
+  - Feature development.
+  - Guaranteed service availability.
+
+Such obligations may be established separately through a written
+agreement.
+
+16. DISCLAIMER OF WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT,
+SECURITY, RELIABILITY, OR AVAILABILITY.
+
+THE ENTIRE RISK ARISING FROM THE USE, INSTALLATION, CONFIGURATION, OR
+OPERATION OF THE SOFTWARE REMAINS WITH THE USER.
+
+17. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, SOTIFIX, CLOUDNAS
+DEVELOPERS, MAINTAINERS, CONTRIBUTORS, AND COPYRIGHT HOLDERS SHALL NOT BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR
+EXEMPLARY DAMAGES ARISING FROM THE SOFTWARE OR ITS USE.
+
+THIS INCLUDES, WITHOUT LIMITATION:
+
+  - DATA LOSS.
+  - DATA CORRUPTION.
+  - HARDWARE FAILURE.
+  - BUSINESS INTERRUPTION.
+  - LOSS OF PROFITS.
+  - SECURITY INCIDENTS.
+  - SYSTEM DOWNTIME.
+  - SERVICE INTERRUPTION.
+  - FINANCIAL LOSSES.
+
+NOTHING IN THIS LICENSE EXCLUDES LIABILITY THAT CANNOT LAWFULLY BE
+EXCLUDED.
+
+18. TERMINATION
+
+The rights granted under this License terminate automatically if the
+User materially violates its terms.
+
+Upon termination, the User must cease activities requiring permission
+under this License unless authorization is restored by the Licensor.
+
+Termination does not affect rights independently granted under
+third-party licenses or applicable law.
+
+Sections concerning intellectual property, Contribution licensing,
+warranty disclaimers, liability limitations, and applicable legal
+obligations shall survive termination.
+
+19. LICENSE UPDATES
+
+SotiFix reserves the right to publish revised versions of this License.
+
+Each revised version shall be identified by a unique version number.
+
+Updated licensing terms may apply to future CloudNAS releases.
+
+Previously obtained versions remain governed by the licensing terms
+under which they were lawfully distributed.
+
+20. SEVERABILITY
+
+If any provision of this License is determined to be invalid, unlawful,
+or unenforceable, the remaining provisions shall continue in full force
+and effect to the maximum extent permitted by applicable law.
+
+21. ACCEPTANCE
+
+By exercising any rights granted under this License, the User agrees to
+comply with its applicable terms and conditions.
+
+Users who do not accept these terms may not exercise rights that require
+permission under this License.
+
+Nothing in this section limits rights independently available under
+applicable law or third-party licenses.
+
+22. OFFICIAL PROJECT INFORMATION
+
+Project:                 CloudNAS
+Developer:               SotiFix
+License:                 CloudNAS Source Available License
+License Version:         1.0
+SPDX License Identifier: LicenseRef-CloudNAS-CSAL-1.0
+Official Repository:     https://github.com/SotiFix/cloudnas
+Copyright:               (c) 2026 SotiFix
+
+======================================================================
+
+CloudNAS - Open for Everyone. Developed Together. Maintained by SotiFix.
+
+END OF LICENSE
