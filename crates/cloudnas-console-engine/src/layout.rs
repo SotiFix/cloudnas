@@ -51,6 +51,18 @@ fn management_url(socket: SocketAddr) -> Option<String> {
 impl Console {
     /// Pure layout. Never accept a password, even for a masked preview.
     pub fn scene(&self, size: Viewport, info: &SystemInfo<'_>) -> Scene {
+        self.layout(size, info, false)
+    }
+
+    /// Explicitly mark an interactive development preview on every screen.
+    pub fn demo_scene(&self, size: Viewport, info: &SystemInfo<'_>) -> Scene {
+        let mut scene = self.layout(size, info, true);
+        let label = " DEMO | Ctrl-C exits ";
+        scene.line(size.cols - label.len(), 0, label.len(), SELECTED, label);
+        scene
+    }
+
+    fn layout(&self, size: Viewport, info: &SystemInfo<'_>, demo: bool) -> Scene {
         let mut scene = Scene {
             size,
             layers: Vec::new(),
@@ -68,12 +80,12 @@ impl Console {
                         Purpose::Power => "Authentication Required: Shut Down / Restart",
                     },
                 );
-                scene.authentication(self);
+                scene.authentication(self, demo);
             }
             Screen::Customization => scene.menu(self.selected(), &title, info),
             Screen::Power => {
                 scene.dialog(&title, "Shut Down / Restart");
-                scene.power(self.selected());
+                scene.power(self.selected(), demo);
             }
         }
         scene
@@ -175,7 +187,7 @@ impl Scene {
         self.line(x + 2, y, 52, FIELD, heading);
     }
 
-    fn authentication(&mut self, console: &Console) {
+    fn authentication(&mut self, console: &Console, demo: bool) {
         let x = (self.size.cols - 56) / 2 + 4;
         let y = (self.size.rows - 10) / 2;
         for (i, label) in ["Login name", "Password"].iter().enumerate() {
@@ -190,7 +202,9 @@ impl Scene {
                 if focus { "_" } else { "" },
             );
         }
-        let message = if console.pending_auth().is_some() {
+        let message = if demo {
+            "Press Enter to preview. Do not type credentials."
+        } else if console.pending_auth().is_some() {
             "Authenticating..."
         } else if console.authentication_denied() {
             "Authentication failed."
@@ -198,10 +212,14 @@ impl Scene {
             "Administrator credentials required."
         };
         self.line(x, y + 7, 48, DARK, message);
-        self.footer("<Tab> Next field    <Enter> Log in    <Esc> Cancel");
+        self.footer(if demo {
+            "<Tab> Next field    <Enter> Preview   <Esc> Cancel"
+        } else {
+            "<Tab> Next field    <Enter> Log in    <Esc> Cancel"
+        });
     }
 
-    fn power(&mut self, selected: usize) {
+    fn power(&mut self, selected: usize, demo: bool) {
         let x = (self.size.cols - 56) / 2 + 4;
         let y = (self.size.rows - 10) / 2;
         self.line(
@@ -220,8 +238,13 @@ impl Scene {
                 label,
             );
         }
-        self.line(x, y + 7, 48, DARK, "Separate confirmation required.");
-        self.footer("<Up/Down> Select    <Enter> Review    <Esc> Cancel");
+        if demo {
+            self.line(x, y + 7, 48, DARK, "Power actions disabled in this demo.");
+            self.footer("<Up/Down> Select    <Esc> Cancel");
+        } else {
+            self.line(x, y + 7, 48, DARK, "Separate confirmation required.");
+            self.footer("<Up/Down> Select    <Enter> Review    <Esc> Cancel");
+        }
     }
 
     fn menu(&mut self, selected: usize, title: &str, info: &SystemInfo<'_>) {

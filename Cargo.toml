@@ -3,6 +3,7 @@ members = [
     "crates/cloudnas-protocol",
     "crates/cloudnas-core",
     "crates/cloudnas-console-engine",
+    "crates/cloudnas-console",
     "crates/cloudnas-hardware",
     "crates/cloudnas-probes",
     "crates/cloudnas-cli",
@@ -17,6 +18,11 @@ license-file = "LICENSE"
 repository = "https://github.com/SotiFix/cloudnas"
 
 [workspace.dependencies]
+drm = "0.15"
+framebuffer = "0.3.2"
+noto-sans-mono-bitmap = { version = "0.4", features = ["size_20"] }
+rustix = "1.1"
+signal-hook = { version = "0.4", default-features = false }
 serde = "1"
 serde_json = "1"
 unicode-segmentation = "1.14"

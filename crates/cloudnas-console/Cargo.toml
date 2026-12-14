@@ -1,0 +1,22 @@
+[package]
+name = "cloudnas-console"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+cloudnas-console-engine = { path = "../cloudnas-console-engine" }
+cloudnas-hardware = { path = "../cloudnas-hardware" }
+unicode-width.workspace = true
+drm.workspace = true
+framebuffer.workspace = true
+rustix = { workspace = true, features = ["event", "fs", "process", "termios"] }
+signal-hook.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+rustix = { workspace = true, features = ["pty"] }
+
+[lints]
+workspace = true

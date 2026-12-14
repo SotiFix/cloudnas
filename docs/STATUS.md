@@ -15,14 +15,18 @@ The initial handbook established the engineering contract. The Rust foundation n
 | WEB-DS-01 / WEB-UX-01 | NOT STARTED | W-001..W-018 NOT RUN |
 | FND-01 | CODE PASS | Intermediate uploads disabled by owner decision. Verify SHA256SUMS on the runner. |
 | FND-02 | LOCAL AND CI PASS | Linux inventory, optional identifiers, typed command runner, address CLI, fixture-tested SMART health |
-| UI-01 | LOCAL PASS | Pure console input, scene layout and test renderer. No live DCUI. |
+| UI-01 | LOCAL AND CI PASS | Pure console input, scene layout and test renderer |
+| UI-02 | LOCAL AND VM PASS | Opt-in Linux console demo. Eight diskless QEMU cases. Production DCUI pending. |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
-| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 41 tests, release build and CLI smoke checks |
-| QEMU/physical tests | NOT RUN | image absent |
+| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 56 tests, release build and CLI smoke checks |
+| QEMU / physical tests | PARTIAL | UI-02 guest fixture passed. OS image and physical hardware NOT RUN. |
 | Releases | none at baseline | no ISO |
 
 ## Next safe action
-Verify UI-01 in Actions. Start UI-02 with an isolated terminal backend, restoration tests and a VM acceptance plan. SAFE-01 needs a device graph and fresh identity checks before any storage authorization. Keep all disk tests on disposable virtual fixtures.
+Start BOOT-01 with a pinned Debian package manifest, reproducible rootfs and isolated
+BIOS/UEFI boot tests. Direct kernel boot in UI-02 does not cover GRUB or ISO acceptance.
+SAFE-01 needs a device graph and fresh identity checks before any storage authorization.
+Keep all disk tests on disposable virtual fixtures.
 
 ## 2026-12-14 — FND-01 intermediate build policy (CN-012/013)
 Base development 04d25b7. The owner chose verification without storing intermediate binaries.
@@ -142,3 +146,37 @@ Debian 13 x86-64, Rust 1.98.1 local PASS: `cargo fmt --all -- --check`,
 Inspected preview modes welcome/auth/menu/power. NOT RUN: real PAM, kernel console,
 QEMU boot, physical displays, owner visual signoff and end-to-end T-014/015.
 These require additional implementation or review. Next task UI-02. No release.
+
+## Handoff 2026-12-14 — UI-02, CN-001/002/003/007/009/015
+Base development e7b87ebef1033f43c7e0a1633952e3409252125a.
+[UI-01 CI](https://github.com/SotiFix/cloudnas/actions/runs/49259665982) passed.
+Added the opt-in Linux frontend in crates/cloudnas-console, bitmap rendering and
+demo labels in crates/cloudnas-console-engine, dependency pins, PTY tests and a
+[QEMU harness](../tests/qemu/README.md). See [plan](plans/UI-02.md) and
+[backend limits](DCUI.md#linux-preview-ui-02). CLI behavior and build artifact policy are unchanged.
+
+Debian 13 amd64 and Rust 1.98.1, local PASS, exit 0 for each command.
+- `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings`.
+- `cargo test --workspace --locked` (56 passed, 0 failed or ignored, including six PTY tests).
+- `cargo build --workspace --release --locked`, CLI `--version`, `--help`, `--hardware`,
+  `--addresses` and console `--help`.
+- `UI02_KERNEL=6.12.117+deb13-amd64 tests/qemu/console.sh` with the extracted Debian
+  tree in UI02_SYSROOT and QEMU 10.0.13 on PATH. Eight fresh TCG guests with 512 MiB
+  each, two virtual CPUs, no drives or network. Explicit DRM, fbdev, tty and serial
+  plus automatic selection of each passed the welcome, F2, Enter, Esc and Ctrl+C
+  path. The guest checked the original stty state after each exit. The four graphics
+  cases had byte-identical corresponding 800×600 PPMs with the exact four colors.
+  Inspected the welcome, demo login and customization captures.
+
+SHA-256 for the measured local run. The disposable initramfs includes file timestamps.
+
+| Input | SHA-256 |
+|---|---|
+| Release cloudnas-console | `32b859ca300dcc72fa6ceae860911427cda57d39a56e410f8e2d58d3385f8f00` |
+| Debian kernel | `14159c607ad9762133db41e479dafecde1d6a5fe715a8d65d292a3262e4b6bed` |
+| Temporary initramfs | `cbea9d22a7591729b23d931ab976d8b7f5e912e42a37f71f519974352a288511` |
+
+Partial evidence for T-012/014/015 only. NOT RUN for ISO/GRUB boot, integrated VT
+services, PAM, physical displays, IPMI or owner approval of visual baselines.
+These require separate implementation, hardware or review. Next task BOOT-01.
+No release or branch promotion.

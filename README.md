@@ -6,7 +6,7 @@
 
 Independent NAS operating system by SotiFix. Rust management stack on Linux, ESXi-inspired boot/installer/DCUI and DSM-inspired storage functionality. Source available under [CSAL 1.0](LICENSE).
 
-**Status: Rust foundation / validation pending. No installable release yet.**
+**Rust foundation and Linux console preview. No installable release yet.**
 
 ## Developer documentation
 - [Engineering handbook](docs/README.md)
@@ -41,6 +41,21 @@ cargo run --quiet --locked -p cloudnas-console-engine --example preview -- welco
 ```
 
 Choose `welcome`, `auth`, `menu` or `power`. The example reads the visible CPU and
-memory inventory. Only the example simulates an authentication response for the two
+memory inventory. The example simulates an authentication response for the two
 protected layouts. No credentials, terminal control, network changes or power operations.
 See the [UI-01 plan](docs/plans/UI-01.md) and [console specification](docs/DCUI.md).
+
+## Interactive Linux preview (UI-02)
+Use a terminal of at least 64 columns and 16 rows with procfs available.
+
+```sh
+cargo run --locked -p cloudnas-console -- --demo
+```
+
+Press F2 or F12, then Enter to preview the menu. **Do not enter credentials.**
+Use arrows to select, Esc to return and Ctrl+C to exit. All system operations are
+disabled. CPU and memory come from Linux. The web service is unavailable.
+
+The default output is ANSI text. Use `--backend=serial` for a serial terminal.
+Exercise `drm`, `fb` and `auto` in the [diskless QEMU tests](tests/qemu/README.md).
+See the [display requirements and limitations](docs/DCUI.md#linux-preview-ui-02).

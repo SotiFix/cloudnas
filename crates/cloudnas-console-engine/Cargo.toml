@@ -7,6 +7,7 @@ license-file.workspace = true
 repository.workspace = true
 
 [dependencies]
+noto-sans-mono-bitmap.workspace = true
 cloudnas-core = { path = "../cloudnas-core" }
 unicode-segmentation.workspace = true
 unicode-width.workspace = true

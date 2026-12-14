@@ -1,0 +1,45 @@
+#!/bin/sh
+# PID 1 for the disposable test guest only.
+[ "$$" = 1 ] || exit 1
+set -eu
+export PATH=/bin
+/bin/busybox --install -s /bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mode=$(sed -n 's/.*ui02=\([a-z-]*\).*/\1/p' /proc/cmdline)
+if [ "$mode" = auto ]; then
+    # Leave VGA in text mode with neither graphics API available.
+    [ ! -e /dev/dri/card0 ] && [ ! -e /dev/fb0 ] || exit 1
+else
+    while read -r module; do insmod "$module"; done < /modules/load
+fi
+
+# VCS exposes the actual text screen. Linux VT colors may be quantized.
+watch_vt() {
+    for label in '<F2>' 'Authentication Required: System Customization' 'Configure Password' '<F2>'; do
+        until grep -Fq "$label" /dev/vcs1; do sleep 0.1; done
+        echo "VCS $label"
+    done
+}
+
+tty=/dev/tty1
+backend=${mode%%-*}
+case "$mode" in
+    tty|auto) watch_vt & ;;
+    serial) tty=/dev/ttyS0; stty rows 25 cols 80 < "$tty" ;;
+    auto-serial) tty=/dev/ttyS0 ;;
+    auto-fb)
+        # Hide the guest's DRM nodes while leaving the framebuffer available.
+        [ -c /dev/dri/card0 ] && [ -c /dev/fb0 ] || exit 1
+        mount -t tmpfs tmpfs /dev/dri
+        [ ! -e /dev/dri/card0 ]
+        ;;
+    drm|fb|auto-drm) ;;
+    *) exit 1 ;;
+esac
+before=$(stty -g < "$tty")
+setsid -c /bin/cloudnas-console --demo "--backend=$backend" < "$tty" > "$tty"
+[ "$(stty -g < "$tty")" = "$before" ]
+echo "CLOUDNAS-CONSOLE-RESTORED $mode"
+poweroff -f
