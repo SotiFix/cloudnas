@@ -48,7 +48,7 @@ Evidence statuses: NOT RUN, PASS, FAIL, BLOCKED. Record source SHA, image digest
 | T-041 | physical hardware | owner signoff for target firmware/media/NIC/display |
 | T-042 | release provenance | hashes, SBOM, licenses, signed artifact, exact tested source |
 
-## Web UI gate (CN-016)
+## Web UI gate (CN-016, CN-017)
 The W-001..W-018 matrix in [WEB-UX-FLOWS.md](WEB-UX-FLOWS.md) supplements T-series tests; applies before stable publication of each supported web feature. Material 3 Expressive visual baselines, accessibility, local/offline resources, keyboard, responsive behavior, actual backend safety, stale/error/reconnect states and owner review required. No fixture-only evidence for mutations. All W-series initially NOT RUN.
 
 ## Harness
@@ -56,3 +56,5 @@ QEMU with disposable qcow2/raw disks, explicit device topology and serials, virt
 
 ## Gate mapping
 Foundation ISO requires T-001..T-024 as applicable to implemented features (no claiming unavailable security/updates complete). Before enabling writable storage require T-021..T-031 relevant to supported modes. Before update release require T-032..T-037. Stable requires all relevant matrix plus T-038..T-042, no unresolved critical/high data-loss or security blockers. Mark deferred functionality explicitly, not passed. CHR requires exhaustive physical failure combinations on planner plus crash/rebuild tests. Test restore, not just backup creation. Visual comparisons against independently recreated owner-approved screenshots; never assert pixel-perfect from SVG mockup.
+
+D-001..D-016 in [WEB-DESKTOP.md](WEB-DESKTOP.md) gate WEB-DESKTOP-01 and supported web releases. All initially NOT RUN. Test focus, multi-window state, independent backend jobs and compact adaptation; real mutations require backend tests.

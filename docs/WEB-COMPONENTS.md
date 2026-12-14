@@ -3,6 +3,8 @@
 All components consume shared semantic tokens, locale keys and accessibility primitives. Rust/Leptos candidate for behavior and component composition; native HTML/CSS; minimal audited JS interop only for browser APIs, chart/canvas or drag operations if necessary. Do not import entire Android Compose library into web. Google @material/web is currently in maintenance mode; it may be evaluated for individual accessible components but must not be a mandatory dependency or described as complete Expressive coverage. Prefer small own reusable components, test WAI-ARIA patterns; do not reinvent proven accessibility behavior needlessly. No runtime CDN, no online fonts, no external analytics; serve from appliance with matching versioned API. Dependencies reviewed and locked.
 
 ## Component inventory
+
+Shell components: DesktopCanvas, DesktopShortcut, AppLauncher, Taskbar, TaskButton, WindowFrame, WindowControls, ResizeHandle, WindowSwitcher, DesktopContextMenu, WidgetPanel, WallpaperPicker. See WEB-DESKTOP.md for state and interaction contract.
 | Component | Contract |
 |---|---|
 | AppShell, TopAppBar, NavDrawer, NavRail, NavBar | Adaptive navigation, current route, search, jobs, notifications, profile; keyboard and focus |
@@ -25,16 +27,16 @@ All components consume shared semantic tokens, locale keys and accessibility pri
 
 Component states: enabled/hover/focus/pressed/selected/disabled/loading, invalid and read-only where relevant. All interactive elements show focus and support native keyboard semantics. Buttons do not fire twice while pending; submit state not success until confirmed. Menus and drawers close predictably; ESC never cancels irreversible running jobs. Document slots/props/events, do not spread privileged raw API into feature components. Test each in both themes, reduced motion, compact/expanded and Ukrainian with long labels. Provide local development-only component gallery with fixtures explicitly marked; no demo route/fixtures in production build.
 
-## Layout and route tree (proposed)
+## Application route tree (proposed; inside desktop shell)
 Root / redirects to login or /overview. /setup for authenticated initial setup; /overview; /storage/{overview,pools,volumes,disks,cache,spares,jobs}; /files/{shares,browse,transfers}; /control/{general,network,users,groups,permissions,services,certificates,time,updates,power}; /monitor/{overview,cpu,memory,network,storage,processes}; /protection/{snapshots,backups,restore,ups}; /security/{overview,firewall,sessions,audit}; /logs; /packages; /containers; /virtual-machines; /notifications; /jobs; /settings/appearance; /help. Stable resource IDs in paths, no raw device path in authorization. Feature routes only exposed after implemented and authorized, otherwise contextual unavailable message, not simulated controls. Preserve deep link through login only after validating same-origin path and permissions. Back/forward, refresh and resizing preserve safe state; no sensitive query params.
 
-## Dashboard visual structure
-Desktop: branded top app bar (hostname, global search, jobs, notifications, account), left navigation (Overview, Storage, Files, Control Panel, Monitor, Protection, Security, Apps), main 12-column workspace. Top hero health (8 columns) plus urgent alerts/active jobs (4); next system metrics grouped (CPU, RAM, temperature, uptime) and storage capacity; next network throughput/activity and pool/disk health. Cards have clear title, unit, time range, detail link, and accessible chart alternative. User-configurable arrangement later with keyboard move controls; defaults useful without configuration. Never show Healthy if core telemetry unknown/stale; no-pool empty state is not failure. No horizontal card maze or meaningless decorative widgets. Mobile: health first, alerts, metrics, capacity, then activity; bottom nav and More, settings reachable; no required drag/hover.
+## Desktop and application layout
+Global shell: top taskbar, Show Desktop, app launcher, pinned/running app buttons, jobs, external devices when supported, notifications, search, account and widget toggle. Wallpaper workspace with shortcuts, optional right widget column and movable/resizable application windows. No permanent global drawer. Each app may use internal rail, sidebar, tabs and list/detail. Overview is an optional app/widget, not mandatory landing dashboard. Real health, metrics and jobs only; stale/unknown explicit. Compact viewports use full-screen app windows and switcher. See WEB-DESKTOP.md.
 
 ## Implementation layout (target, create incrementally)
 web/
   design-system/ (Rust components, tokens, icon/font assets, component tests)
-  shell/ (router, navigation, app bar, adaptive layouts, theme)
+  shell/ (desktop, wallpaper, taskbar, launcher, shortcuts, widgets, app registry, window manager, router, adaptive layouts, theme)
   features/ (auth, setup, overview, storage, files, control, monitor, protection, security, logs, packages, containers, virt)
   api-client/ (typed API DTOs, cancellation, jobs/events, safe errors)
   locales/ (en, uk, lint translation keys)

@@ -1,5 +1,8 @@
 # Web UX, safety and acceptance flows
 
+## Desktop entry and app lifecycle
+After authentication/setup open desktop, not a persistent-sidebar dashboard. Shortcuts/launcher/deep links open windows through registry; closing window does not terminate backend jobs. See [WEB-DESKTOP](WEB-DESKTOP.md). Overview app and widgets may show dashboard content. D-series tests supplement W-series.
+
 ## Auth and setup
 Login: brand, hostname, language/theme switch, username/password, visible accessible errors, optional TOTP only once supported. No default credentials, no cloud account required, no telemetry. Session expiry retains safe route but clears secrets; fresh auth for sensitive actions. HTTPS fingerprint/help via DCUI; never train users to ignore certificate warnings. Initial setup steps: locale/timezone, hostname, management network review, certificate/security, storage overview, explicit create or skip, finish. Installation root/admin credentials already exist; do not create conflicting identity. Setup can resume after reload without replaying mutation. No pool required to finish.
 

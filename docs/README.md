@@ -1,5 +1,5 @@
 # CloudNAS — engineering handbook
-Revision 2 | 2026-12-14 | Material 3 Expressive Web UI specification added; implementation not started.
+Revision 3 | 2026-12-14 | DSM-style browser desktop with Material 3 Expressive; implementation not started.
 
 This handbook is the persistent shared context for SotiFix, Codex, ChatGPT and any engineer. No prior chat is required. Requirements are binding project direction; proposed implementation details require validation. Read in order:
 
@@ -14,6 +14,7 @@ This handbook is the persistent shared context for SotiFix, Codex, ChatGPT and a
 | [NETWORK-SECURITY](NETWORK-SECURITY.md) | Network, identity, privilege, security |
 | [WEB-APPLICATIONS](WEB-APPLICATIONS.md) | NAS workspace, services, packages |
 | [WEB-DESIGN-SYSTEM](WEB-DESIGN-SYSTEM.md) | Material 3 Expressive tokens, themes, shape, motion, adaptive layout and accessibility |
+| [WEB-DESKTOP](WEB-DESKTOP.md) | Desktop shell, taskbar, launcher, window manager, widgets, personalization and D-series tests |
 | [WEB-COMPONENTS](WEB-COMPONENTS.md) | Shared component contract, navigation, dashboard and frontend structure |
 | [WEB-UX-FLOWS](WEB-UX-FLOWS.md) | Screen flows, safe jobs, offline behavior, browser and accessibility acceptance |
 | [DEVELOPMENT](DEVELOPMENT.md) | Developer setup, standards, Git, handoff |

@@ -21,6 +21,7 @@ CloudNAS is an independently implemented NAS OS, not a DSM loader or VMware deri
 | CN-014 | Complete usable installation without shell commands or package installation by owner | End-to-end acceptance |
 | CN-015 | Console keyboard and menu behavior closely follows ESXi | Key-path tests and owner visual review |
 | CN-016 | Entire Web UI uses Material 3 Expressive, with independent CloudNAS branding; console stays ESXi-inspired | Owner-approved web screenshots and W-series acceptance tests |
+| CN-017 | DSM/Xpenology browser desktop: wallpaper, shortcuts, launcher, top taskbar, multiple movable/resizable application windows, minimize/maximize/restore/close, widgets and personalization | D-series acceptance tests and owner visual review |
 
 ## Proposed technical defaults (validate, not promises)
 Debian 13 amd64, distro-supported Linux 6.12 series; GRUB 2; systemd; Rust stable pinned in rust-toolchain.toml; Tokio/Axum; SQLite; DRM/KMS + framebuffer + TTY + serial; Leptos/WASM candidate; MD RAID + LVM + Btrfs/EXT4; RAUC candidate; USB mode read-only root and RAM scratch; initial 32 GB nominal boot device target, 64 GB recommended, 4 GiB RAM operating target and 8 GiB RAM installer recommendation. Installer minimum must be computed from measured image and runtime budgets. No mandatory activation planned, consistent with CSAL. Web UI Ukrainian/English proposed. These are not tested system requirements.

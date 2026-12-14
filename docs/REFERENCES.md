@@ -25,3 +25,8 @@ Use official docs and installed tool versions; links are reference starting poin
 - Material Web: https://material-web.dev/ (maintenance mode noted 2026-12-14); token theming https://material-web.dev/theming/material-theming/
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/ ; ARIA Authoring Practices https://www.w3.org/WAI/ARIA/apg/
 - Leptos: https://book.leptos.dev/ ; review current releases and licenses before pinning.
+
+## Desktop interaction reference
+- DSM 7 desktop: https://kb.synology.com/en-eu/DSM/help/DSM/MainMenu/get_started?version=7
+- DSM display preferences: https://kb.synology.com/en-ph/DSM/help/DSM/MainMenu/displaypreference
+Reference behavior only; no copying proprietary assets/code.

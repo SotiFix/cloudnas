@@ -10,6 +10,8 @@ This documentation commit establishes the engineering contract only. It does not
 |---|---|---|
 | DOC-01 | Handbook prepared | AGENTS.md, PLANS.md, docs index and subsystem specs |
 | DOC-02 | Material 3 Expressive Web UI specification prepared | CN-016; WEB-DESIGN-SYSTEM, WEB-COMPONENTS, WEB-UX-FLOWS; no implementation |
+| DOC-03 | DSM-style desktop interaction contract added | CN-017; WEB-DESKTOP; documentation only |
+| WEB-DESKTOP-01 | NOT STARTED | D-001..D-016 NOT RUN |
 | WEB-DS-01 / WEB-UX-01 | NOT STARTED | W-001..W-018 NOT RUN |
 | FND-01 | NOT STARTED | next actionable task |
 | All subsequent roadmap tasks | NOT STARTED | dependencies pending |
@@ -36,3 +38,6 @@ Append real handoff entries; do not fill with invented results. Update this file
 
 ## Handoff 2026-12-14 — DOC-02
 Base development bfe298cc0980ef57943cacba5f326aa491e71dbc. Owner requested Material 3 Expressive for Web UI. Updated requirement, agent rules, architecture, decision log, index, roadmap, testing and web specs. Design decisions: proposed responsive route-based workspace, semantic palettes, local fonts/icons and Rust component implementation; final palette/visual baselines and framework require validation. DCUI, branch policy and LICENSE unchanged. No UI code, Cargo build, browser tests or ISO executed. Next task remains FND-01; later WEB-DS-01 implements shared components.
+
+## Handoff 2026-12-14 — DOC-03
+Base 17198f8e4d637516fa275d1f98eefd855e0e30ec. Owner clarified web desktop like Xpenology, styled Material 3 Expressive. Supersedes route-based shell proposal; retains colors, DCUI and safety. Window state, taskbar/launcher/widgets, personalization and adaptive contract documented. No code or browser tests. Next remains FND-01. WEB-DESKTOP-01 precedes WEB-01.
