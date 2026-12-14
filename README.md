@@ -25,3 +25,10 @@ GitHub Actions: [testing](https://github.com/SotiFix/cloudnas/actions/workflows/
 
 ## Read-only hardware inventory
 On Linux: `cargo run -p cloudnas-cli -- --hardware`. Reports real procfs/sysfs CPU, RAM, kernel, DMI, network interfaces and block device attributes. Unknown values are explicit. This does not authorize disks or perform any changes. See [FND-02 plan](docs/plans/FND-02.md).
+
+Run `cargo run --locked -p cloudnas-cli -- --addresses` to list local IPv4/IPv6 addresses
+and prefix lengths by interface. This requires iproute2 at `/usr/sbin/ip` and reports the
+current Linux network namespace, including loopback. It does not check reachability.
+Keep this output private. The regular `--hardware` report omits IPs, MACs, WWIDs and serials.
+
+Both commands work without smartmontools. Neither issues SMART requests or opens disk nodes.

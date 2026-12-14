@@ -1,0 +1,15 @@
+[package]
+name = "cloudnas-probes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[dependencies]
+cloudnas-hardware = { path = "../cloudnas-hardware" }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

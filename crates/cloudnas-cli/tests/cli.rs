@@ -28,6 +28,18 @@ fn help_describes_current_scope() -> Result<(), Box<dyn std::error::Error>> {
         .arg("--help")
         .output()?;
     assert!(result.status.success());
-    assert!(String::from_utf8(result.stdout)?.contains("Development foundation only"));
+    let help = String::from_utf8(result.stdout)?;
+    assert!(help.contains("Development foundation only"));
+    assert!(help.contains("--addresses"));
+    Ok(())
+}
+
+#[test]
+fn address_inventory_does_not_forward_extra_arguments() -> Result<(), std::io::Error> {
+    let result = Command::new(env!("CARGO_BIN_EXE_cloudnas"))
+        .args(["--addresses", "--help"])
+        .output()?;
+    assert_eq!(result.status.code(), Some(2));
+    assert!(result.stdout.is_empty());
     Ok(())
 }

@@ -45,6 +45,8 @@ jobs:
           ./target/release/cloudnas --version
           ./target/release/cloudnas --help
           ./target/release/cloudnas --hardware
+          # The address command validates the snapshot. Keep runner IPs private.
+          ./target/release/cloudnas --addresses > /dev/null
       - name: Summary
         run: |
-          printf '## CloudNAS foundation checks\n\nSource: `%s`\n\nRust checks passed. Read-only Linux inventory smoke test passed. No ISO or physical hardware tests performed.\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          printf '## CloudNAS foundation checks\n\nSource: `%s`\n\nRust checks passed. Read-only Linux hardware and address checks passed. No ISO or physical hardware tests performed.\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

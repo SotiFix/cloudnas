@@ -4,7 +4,7 @@ Last initialized: 2026-12-14.
 Baseline inspected: development c4746780b3988ce12fa9c220f56a9d6c82cf08a4.
 At baseline the repository held README banner, CSAL 1.0 LICENSE and empty .gitignore. No Rust workspace, executable OS code, CI workflow, ISO or tests existed. Branches development, testing, build, releases; default releases.
 
-This documentation commit establishes the engineering contract only. It does not implement, compile, boot or test CloudNAS. All product requirements and roadmap implementation tasks remain unverified.
+The initial handbook established the engineering contract. The Rust foundation now runs as a Linux CLI. An installable OS remains future work.
 
 | Work package | State | Evidence |
 |---|---|---|
@@ -14,14 +14,14 @@ This documentation commit establishes the engineering contract only. It does not
 | WEB-DESKTOP-01 | NOT STARTED | D-001..D-016 NOT RUN |
 | WEB-DS-01 / WEB-UX-01 | NOT STARTED | W-001..W-018 NOT RUN |
 | FND-01 | CODE PASS | Intermediate uploads disabled by owner decision. Verify SHA256SUMS on the runner. |
-| FND-02 | PARTIAL / VALIDATION PENDING | Read-only procfs/sysfs inventory and CLI; external command adapter and advanced probes deferred |
+| FND-02 | LOCAL PASS / CI PENDING | Linux inventory, optional identifiers, typed command runner, address CLI, fixture-tested SMART health |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
-| Cargo checks | NOT RUN at commit preparation | local Rust/Cargo unavailable; GitHub Actions required |
+| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 30 tests, release build and CLI smoke checks |
 | QEMU/physical tests | NOT RUN | image absent |
 | Releases | none at baseline | no ISO |
 
 ## Next safe action
-Verify FND-02 inventory checks on development and record results. Complete FND-02 advanced probes and typed command adapter before SAFE-01; UI-01 can proceed independently. Preserve license and banner, no other branches. No physical disk operations. Use docs/ROADMAP.md and PLANS.md.
+Verify FND-02 in Actions on the exact submitted development SHA. UI-01 (console layout, theme, input and test renderer) can proceed independently. SAFE-01 needs a device graph and fresh identity checks before any storage authorization. Keep all disk tests on disposable virtual fixtures.
 
 ## 2026-12-14 — FND-01 intermediate build policy (CN-012/013)
 Base development 04d25b7. The owner chose verification without storing intermediate binaries.
@@ -80,3 +80,47 @@ all exited 0. No ISO, QEMU or physical hardware tests. Verify the new SHA in Act
 for 32ec2a1 passed packaging and checksum verification but GitHub refused the upload again
 due to artifact storage quota. This repository reported zero artifacts and caches. After
 storage becomes available, retry the failed job on the current approved build candidate.
+
+## Handoff 2026-12-14 — FND-02 local validation and advanced probes
+CN-001/007/008/009. Started on development 0c79e2df, revalidated on base 1da29468b05ff0158c72117fbe3beb60128ccdd2.
+Debian 13 x86-64, Rust/Cargo 1.98.1, iproute2 6.15.0. Base ran 16 tests successfully but
+Clippy rejected the CPU model match. Corrected it and added sysfs identity hints in
+`crates/cloudnas-hardware`, typed JSON probes in `crates/cloudnas-probes`, and address reporting
+in `crates/cloudnas-cli`. Updated workspace manifests/lock, testing.yml, README and
+[plan](plans/FND-02.md). No writes to disks under test, no SMART calls to host devices.
+
+Local checks after changes (each exited 0):
+- `cargo fmt --all -- --check`
+- `cargo clippy --workspace --all-targets --locked -- -D warnings`
+- `cargo test --workspace --locked` — 30 passed, 0 failed, 0 ignored (10 unit, 20 integration).
+- `cargo build --workspace --release --locked`
+- `./target/release/cloudnas` with each of `--version`, `--help`, `--hardware` and `--addresses`.
+  Compared names and CIDRs with `/usr/sbin/ip -j address show` in the same namespace.
+  All 3 interfaces and 6 prefixes matched. No IP or MAC values appeared in the hardware report.
+
+NOT RUN: remote CI for these local changes, physical SMART (fixtures only), QEMU or ISO tests
+(no OS image). No storage authorization implemented. No branch promotion or release.
+
+## 2026-12-14 — verified Actions results for 04d25b7
+The owner authorized promotion through testing and build. Confirmed development, testing
+and build at 04d25b7d85f0a89167474051f4bfa04c59da9827. Releases remains 2af5a39.
+The CI repair includes the model match fix and regression test. The additional FND-02
+probes are still local (30 tests) and are excluded from this candidate (17 tests).
+
+- [development](https://github.com/SotiFix/cloudnas/actions/runs/49255542754) PASS.
+- [testing](https://github.com/SotiFix/cloudnas/actions/runs/49255642598) PASS.
+- [build](https://github.com/SotiFix/cloudnas/actions/runs/49255738279) FAIL on
+  upload only. Exact SHA check, Rust checks, release compilation and package verification
+  passed. GitHub reported Artifact storage quota has been hit. No Node 20 annotations.
+  Repository artifacts and cache usage both zero. Once quota is available, use
+  `gh run rerun 49255738279 --failed -R SotiFix/cloudnas` and verify artifact delivery.
+  The locally built ZIP from the same Git archive passed extraction, SHA256SUMS, version
+  and hardware smoke checks. This is separate from GitHub artifact delivery.
+
+## 2026-12-14 — FND-01 verification and FND-02 submission
+[Development](https://github.com/SotiFix/cloudnas/actions/runs/49257953242),
+[testing](https://github.com/SotiFix/cloudnas/actions/runs/49258025031) and
+[build](https://github.com/SotiFix/cloudnas/actions/runs/49258128605) all passed at
+1da2946. The build verified checksums on the runner and uploaded zero artifacts as requested.
+This supersedes the old quota retry instructions. The FND-02 changes above passed the same
+local workspace checks again (30 tests) and will be checked separately on development.

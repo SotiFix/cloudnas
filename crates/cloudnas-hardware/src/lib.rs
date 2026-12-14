@@ -12,6 +12,8 @@ pub enum ProbeError {
     PermissionDenied,
     InvalidData,
     LimitExceeded,
+    Timeout,
+    CommandFailed,
     Io,
 }
 
@@ -33,6 +35,8 @@ impl std::fmt::Display for ProbeError {
             Self::PermissionDenied => "permission denied",
             Self::InvalidData => "invalid data",
             Self::LimitExceeded => "probe limit exceeded",
+            Self::Timeout => "probe timed out",
+            Self::CommandFailed => "probe command failed",
             Self::Io => "I/O error",
         })
     }
@@ -112,6 +116,9 @@ pub struct BlockDevice {
     pub read_only: Reading<bool>,
     pub removable: Reading<bool>,
     pub model: Reading<String>,
+    /// Identification hints only. Bridges can omit or duplicate both fields.
+    pub wwid: Reading<String>,
+    pub serial: Reading<String>,
     pub partition: Reading<bool>,
     /// Never Available at this stage. SAFE-01 owns authorization.
     pub role: DeviceRole,
@@ -145,6 +152,14 @@ fn text(source: &impl Source, path: &Path) -> Reading<String> {
         return Err(ProbeError::InvalidData);
     }
     Ok(value.to_owned())
+}
+
+fn identifier(source: &impl Source, path: &Path) -> Reading<String> {
+    let value = text(source, path)?;
+    if value.len() > 256 {
+        return Err(ProbeError::LimitExceeded);
+    }
+    Ok(value)
 }
 
 fn number<T: std::str::FromStr>(source: &impl Source, path: &Path) -> Reading<T> {
@@ -276,6 +291,12 @@ fn block_devices(source: &impl Source) -> Reading<Vec<BlockDevice>> {
                 read_only: boolean(source, &path.join("ro")),
                 removable: boolean(source, &path.join("removable")),
                 model: text(source, &path.join("device/model")),
+                // NVMe exposes namespace WWIDs directly, SCSI on the device.
+                wwid: match identifier(source, &path.join("wwid")) {
+                    Err(ProbeError::Missing) => identifier(source, &path.join("device/wwid")),
+                    result => result,
+                },
+                serial: identifier(source, &path.join("device/serial")),
                 partition,
                 role: DeviceRole::Unknown,
             }

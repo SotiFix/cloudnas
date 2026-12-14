@@ -134,6 +134,40 @@ fn missing_sections_are_not_empty_success() {
 }
 
 #[test]
+fn identity_hints_are_optional_and_never_grant_storage_access() -> Result<(), ProbeError> {
+    let mut fixture = Fixture::default();
+    fixture.dir("/sys/class/block", &["nvme0n1", "sda", "sdb"]);
+    fixture.file("/sys/class/block/nvme0n1/wwid", "eui.0011223344556677\n");
+    fixture.file("/sys/class/block/nvme0n1/device/wwid", "controller");
+    fixture.file("/sys/class/block/nvme0n1/device/serial", "  NVME 123  \n");
+    for disk in ["sda", "sdb"] {
+        fixture.file(&format!("/sys/class/block/{disk}/device/wwid"), "naa.1234");
+    }
+
+    let disks = collect(&fixture).block_devices?;
+    assert_eq!(disks[0].wwid.as_deref(), Ok("eui.0011223344556677"));
+    assert_eq!(disks[0].serial.as_deref(), Ok("NVME 123"));
+    assert_eq!(disks[1].wwid.as_deref(), Ok("naa.1234"));
+    assert_eq!(disks[1].wwid, disks[2].wwid);
+    assert_eq!(disks[1].serial, Err(ProbeError::Missing));
+    assert!(disks.iter().all(|disk| disk.role == DeviceRole::Unknown));
+    Ok(())
+}
+
+#[test]
+fn invalid_namespace_id_does_not_fall_back_to_controller() -> Result<(), ProbeError> {
+    let mut fixture = Fixture::default();
+    fixture.dir("/sys/class/block", &["nvme0n1"]);
+    fixture.file("/sys/class/block/nvme0n1/wwid", "bad\nwwid");
+    fixture.file("/sys/class/block/nvme0n1/device/wwid", "other");
+    fixture.file("/sys/class/block/nvme0n1/device/serial", &"x".repeat(257));
+    let disks = collect(&fixture).block_devices?;
+    assert_eq!(disks[0].wwid, Err(ProbeError::InvalidData));
+    assert_eq!(disks[0].serial, Err(ProbeError::LimitExceeded));
+    Ok(())
+}
+
+#[test]
 fn cpu_model_skips_invalid_values_and_keeps_first_valid_model() -> Result<(), ProbeError> {
     let cpu = parse_cpuinfo(
         "processor: 0\nmodel name: \nmodel name: bad\x1b[0m\nmodel name: first\nmodel name: second",

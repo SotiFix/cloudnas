@@ -1,13 +1,16 @@
 use cloudnas_core::{PRODUCT_NAME, PRODUCT_VERSION};
 use cloudnas_hardware::{collect, LinuxSource, Reading};
+use cloudnas_probes::{addresses, command::LinuxRunner};
 use cloudnas_protocol::PROTOCOL_VERSION;
 use std::process::ExitCode;
+
+const USAGE: &str = "Usage: cloudnas [--version|--help|--hardware|--addresses]";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let first = args.next();
     if args.next().is_some() {
-        eprintln!("Usage: cloudnas [--version|--help|--hardware]");
+        eprintln!("{USAGE}");
         return ExitCode::from(2);
     }
     if first.is_none() {
@@ -20,6 +23,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some("--hardware") => show_hardware(),
+        Some("--addresses") => show_addresses(),
         Some("--help" | "-h") => {
             print_help();
             ExitCode::SUCCESS
@@ -32,8 +36,31 @@ fn main() -> ExitCode {
 }
 
 fn print_help() {
-    println!("Usage: cloudnas [--version|--help|--hardware]");
+    println!("{USAGE}");
     println!("Development foundation only; hardware inventory is read-only.");
+    println!("--addresses shows local IP addresses and prefixes (Linux, iproute2).");
+}
+
+fn show_addresses() -> ExitCode {
+    match addresses(&LinuxRunner) {
+        Ok(interfaces) => {
+            for interface in interfaces {
+                print!("{}:", interface.name);
+                if interface.addresses.is_empty() {
+                    print!(" (no addresses)");
+                }
+                for addr in interface.addresses {
+                    print!(" {}/{}", addr.address, addr.prefix);
+                }
+                println!();
+            }
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("IP address inventory unavailable (iproute2): {error}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 fn display<T: std::fmt::Display>(reading: &Reading<T>) -> String {
