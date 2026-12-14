@@ -13,7 +13,7 @@ This documentation commit establishes the engineering contract only. It does not
 | DOC-03 | DSM-style desktop interaction contract added | CN-017; WEB-DESKTOP; documentation only |
 | WEB-DESKTOP-01 | NOT STARTED | D-001..D-016 NOT RUN |
 | WEB-DS-01 / WEB-UX-01 | NOT STARTED | W-001..W-018 NOT RUN |
-| FND-01 | CODE PASS / ARTIFACT BLOCKED | 9 tests pass; build compiled; GitHub artifact quota exhausted |
+| FND-01 | CODE PASS | Intermediate uploads disabled by owner decision. Verify SHA256SUMS on the runner. |
 | FND-02 | PARTIAL / VALIDATION PENDING | Read-only procfs/sysfs inventory and CLI; external command adapter and advanced probes deferred |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
 | Cargo checks | NOT RUN at commit preparation | local Rust/Cargo unavailable; GitHub Actions required |
@@ -21,7 +21,17 @@ This documentation commit establishes the engineering contract only. It does not
 | Releases | none at baseline | no ISO |
 
 ## Next safe action
-Verify FND-02 inventory checks on development and record results. Complete FND-02 advanced probes and typed command adapter before SAFE-01; UI-01 can proceed independently. FND-01 artifact quota remains blocked separately. Preserve license and banner, no other branches. No physical disk operations. Use docs/ROADMAP.md and PLANS.md.
+Verify FND-02 inventory checks on development and record results. Complete FND-02 advanced probes and typed command adapter before SAFE-01; UI-01 can proceed independently. Preserve license and banner, no other branches. No physical disk operations. Use docs/ROADMAP.md and PLANS.md.
+
+## 2026-12-14 — FND-01 intermediate build policy (CN-012/013)
+Base development 04d25b7. The owner chose verification without storing intermediate binaries.
+The earlier instructions to retry artifact uploads are superseded. The build workflow still
+requires the exact tested SHA, compiles the CLI, runs checks and verifies the package locally.
+The job summary includes build metadata and checksums. Release distribution is unchanged.
+
+Local validation on Debian 13, Rust 1.98.1, clean staged source: workflow shell steps passed
+(fmt, strict Clippy, 17 tests, release build, CLI version, SHA256SUMS and summary check).
+Next verify the same new commit in development, testing and build, with zero uploaded artifacts.
 
 ## Handoff log template
 Date / agent or human:
