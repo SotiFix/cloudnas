@@ -96,6 +96,25 @@ fn exact_palette_and_welcome_bands() {
 }
 
 #[test]
+fn boot_01_welcome_has_a_bounded_dialog_and_read_only_choices() {
+    for (cols, rows) in [(64, 16), (80, 30), (81, 31), (240, 100)] {
+        let scene = Scene::boot_preview(Viewport::new(cols, rows).unwrap());
+        let frame = Snapshot::new(scene);
+        assert!(frame.contains(concat!("CloudNAS ", env!("CARGO_PKG_VERSION"))));
+        assert!(frame.contains("Welcome to the CloudNAS Installer"));
+        assert!(frame.contains("Installation is disabled. No disks are changed."));
+        assert!(frame.contains("<Esc> Exit") && frame.contains("<Enter> Preview console"));
+        assert_eq!(frame.style_at(0, 0).paper, Color::Dark);
+        assert_eq!(frame.style_at(0, rows / 2).paper, Color::Light);
+        assert_eq!(frame.style_at(0, rows - 1).paper, Color::Black);
+        let left = (cols - 56) / 2;
+        let top = (rows - 10) / 2;
+        assert_eq!(frame.style_at(left, top).paper, Color::White);
+        assert_eq!(frame.style_at(left + 55, top + 9).paper, Color::White);
+    }
+}
+
+#[test]
 fn only_confirmed_concrete_listeners_get_urls() {
     let c = Console::default();
     for (state, hint) in [

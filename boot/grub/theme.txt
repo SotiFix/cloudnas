@@ -1,0 +1,64 @@
+# CloudNAS BOOT-01
+desktop-color: "#003B7E"
+desktop-image: "background.png"
+title-text: ""
+terminal-left: "5%"
+terminal-top: "5%"
+terminal-width: "90%"
+terminal-height: "90%"
+
++ label {
+    left = 5%
+    top = 9%
+    width = 90%
+    height = 24
+    text = "CloudNAS @VERSION@"
+    color = "#FFFFFF"
+}
++ label {
+    left = 5%
+    top = 17%
+    width = 90%
+    height = 24
+    text = "Development boot menu"
+    color = "#FFFFFF"
+}
++ boot_menu {
+    left = 5%
+    top = 30%
+    width = 90%
+    height = 90
+    item_height = 30
+    item_padding = 6
+    item_spacing = 4
+    icon_width = 0
+    icon_height = 0
+    item_color = "#FFFFFF"
+    selected_item_color = "#000000"
+    selected_item_pixmap_style = "selected_*.png"
+}
++ label {
+    left = 5%
+    top = 62%
+    width = 90%
+    height = 24
+    text = "Installation is disabled. Exiting the preview powers off this machine."
+    color = "#000000"
+}
++ label {
+    id = "__timeout__"
+    left = 5%
+    top = 74%
+    width = 90%
+    height = 24
+    text = "Starting the selected option in %d seconds."
+    color = "#000000"
+}
++ label {
+    left = 5%
+    top = 95%
+    width = 90%
+    height = 24
+    text = "<Up/Down> Select     <Enter> Boot     <e> Edit options"
+    color = "#FFFFFF"
+}

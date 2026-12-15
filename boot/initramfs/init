@@ -1,0 +1,46 @@
+#!/bin/sh
+# BOOT-01. The entire development root is in RAM. Never probe or mount a disk.
+[ "$$" = 1 ] || exit 1
+export PATH=/bin
+/bin/busybox --install -s /bin || exit 1
+
+failed() {
+    echo "CloudNAS BOOT-01 error: $1. Powering off." >&2
+    sleep 5
+    poweroff -f
+    exit 1
+}
+
+mount -t devtmpfs devtmpfs /dev || failed devtmpfs
+mount -t proc proc /proc || failed proc
+mount -t sysfs sysfs /sys || failed sysfs
+firmware=bios
+if [ -d /sys/firmware/efi ]; then firmware=uefi; fi
+echo "CloudNAS BOOT-01 firmware=$firmware"
+
+tty=/dev/tty1
+case " $(cat /proc/cmdline) " in
+    *" cloudnas.serial=1 "*) tty=/dev/ttyS0 ;;
+    *)
+        while read -r module; do
+            insmod "$module" || echo "CloudNAS: unavailable display module $module" >&2
+        done < /modules/load
+        ;;
+esac
+
+# Only the dedicated console account can reopen these outputs. No root login.
+for node in "$tty" /dev/ttyS0 /dev/dri/card0 /dev/fb0; do
+    if [ -c "$node" ]; then
+        chown 1000:1000 "$node" && chmod 600 "$node" || failed permissions
+    fi
+done
+log=/dev/null
+if [ -c /dev/ttyS0 ]; then log=/dev/ttyS0; fi
+setsid -c su -s /bin/sh -c '
+    [ "$(id -u)" = 1000 ] || exit 1
+    echo "CloudNAS BOOT-01 console uid=1000" >&2
+    exec /bin/setpriv --nnp /bin/cloudnas-console --boot-preview --backend=auto
+' cloudnas \
+    < "$tty" > "$tty" 2> "$log" || failed console
+echo "CloudNAS BOOT-01 console stopped"
+poweroff -f

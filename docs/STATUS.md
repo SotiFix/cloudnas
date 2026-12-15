@@ -4,7 +4,7 @@ Last initialized: 2026-12-14.
 Baseline inspected: development c4746780b3988ce12fa9c220f56a9d6c82cf08a4.
 At baseline the repository held README banner, CSAL 1.0 LICENSE and empty .gitignore. No Rust workspace, executable OS code, CI workflow, ISO or tests existed. Branches development, testing, build, releases; default releases.
 
-The initial handbook established the engineering contract. The Rust foundation now runs as a Linux CLI. An installable OS remains future work.
+The initial handbook established the engineering contract. The Linux development ISO now boots to a read-only installer welcome and console demo. Installation remains future work.
 
 | Work package | State | Evidence |
 |---|---|---|
@@ -17,14 +17,15 @@ The initial handbook established the engineering contract. The Rust foundation n
 | FND-02 | LOCAL AND CI PASS | Linux inventory, optional identifiers, typed command runner, address CLI, fixture-tested SMART health |
 | UI-01 | LOCAL AND CI PASS | Pure console input, scene layout and test renderer |
 | UI-02 | LOCAL AND VM PASS | Opt-in Linux console demo. Eight diskless QEMU cases. Production DCUI pending. |
+| BOOT-01 | LOCAL AND VM PASS | Reproducible Debian live root, GRUB hybrid ISO, T-002/003 and serial diagnostics |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
-| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 56 tests, release build and CLI smoke checks |
-| QEMU / physical tests | PARTIAL | UI-02 guest fixture passed. OS image and physical hardware NOT RUN. |
-| Releases | none at baseline | no ISO |
+| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 59 tests, release build and CLI smoke checks |
+| QEMU / physical tests | PARTIAL | UI-02 fixture and BOOT-01 ISO passed. Physical hardware NOT RUN. |
+| Releases | None | Unsigned development media only |
 
 ## Next safe action
-Start BOOT-01 with a pinned Debian package manifest, reproducible rootfs and isolated
-BIOS/UEFI boot tests. Direct kernel boot in UI-02 does not cover GRUB or ISO acceptance.
+Start BOOT-02 with measured startup stages, failure reporting, serial diagnostics
+and an independent splash. Keep the BOOT-01 keyboard and firmware tests passing.
 SAFE-01 needs a device graph and fresh identity checks before any storage authorization.
 Keep all disk tests on disposable virtual fixtures.
 
@@ -180,3 +181,33 @@ Partial evidence for T-012/014/015 only. NOT RUN for ISO/GRUB boot, integrated V
 services, PAM, physical displays, IPMI or owner approval of visual baselines.
 These require separate implementation, hardware or review. Next task BOOT-01.
 No release or branch promotion.
+
+## Handoff 2026-12-15 — BOOT-01, CN-001/002/003/004/007/008/009/012/013/015
+Base development 5debbdc7bd4599ef8bd23680466dc310f1d55fc0.
+[UI-02 CI](https://github.com/SotiFix/cloudnas/actions/runs/49316449327) passed.
+Added boot/grub, the minimal Debian live root and init, [image tooling](../build/README.md),
+package locks and notices, the Rust installer preview, [QEMU tests](../tests/qemu/boot.py)
+and workflow input checks. See the [plan](plans/BOOT-01.md) for issues and fixes.
+The CLI and zero-upload policy are unchanged.
+
+Local PASS on Debian 13 amd64 with Rust 1.98.1. Each command exited 0.
+- `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`,
+  `cargo test --workspace --locked` (59 passed, 0 failed or ignored),
+  `cargo build --workspace --release --locked` and CLI version/help/hardware/address checks.
+- `sh -n boot/initramfs/init`, Python compilation and `python3 -m unittest discover -s build -v`
+  (5 passed, including corrupt cache, bad download, absent package and symlink refusal).
+- `SOURCE_DATE_EPOCH=1797327351 python3 build/iso.py --offline` with two fresh output
+  paths and the same verified cache. ISO and manifest compared byte for byte before commit.
+  Linux 6.12.117+deb13-amd64. ISO 29,194,240 bytes.
+  ISO SHA-256 `5988691552bd26f1dbe057b47be906edcb6267a22463959ba53390dde1853d8d`.
+  Rootfs SHA-256 `6fc8b9431c8f9d27568c16fbde3f38fded84bc5118380072e4832322eeffd9a1`.
+- `python3 tests/qemu/boot.py <iso>` on that digest. QEMU 10.0.13 TCG, 1 GiB,
+  2 CPUs, no NIC or data disks, SeaBIOS 1.16.3 and OVMF 2025.02. T-002/003
+  passed from both optical and read-only USB media. The GRUB selection,
+  UID 1000 welcome, Enter, F2, Enter, Esc, Ctrl+C and guest poweroff were
+  verified. Corresponding installer captures matched at 800×600. The fifth case
+  selected BIOS serial diagnostics and verified the welcome and Esc exit.
+
+NOT RUN for OS installation, same-source overwrite, signed payloads, physical
+hardware and owner visual signoff. These require future stages or review. Next
+BOOT-02. No branch promotion or release.

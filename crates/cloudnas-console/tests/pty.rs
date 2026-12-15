@@ -12,7 +12,7 @@ use rustix::{
 use std::{
     fs::File,
     io::{self, Read, Write},
-    process::{Child, Command},
+    process::{Child, Command, Stdio},
     time::{Duration, Instant},
 };
 
@@ -47,6 +47,10 @@ fn size(file: &File, cols: u16, rows: u16) -> io::Result<()> {
 
 impl Session {
     fn new(mode: &str, cols: u16, rows: u16) -> io::Result<Self> {
+        Self::start("--demo", mode, cols, rows)
+    }
+
+    fn start(action: &str, mode: &str, cols: u16, rows: u16) -> io::Result<Self> {
         let flags = OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC;
         let master = openpt(flags)?;
         grantpt(&master)?;
@@ -57,11 +61,16 @@ impl Session {
         original.special_codes[SpecialCodeIndex::VMIN] = 3;
         original.special_codes[SpecialCodeIndex::VTIME] = 2;
         tcsetattr(&slave, OptionalActions::Now, &original)?;
+        let log = if action == "--boot-preview" {
+            Stdio::piped()
+        } else {
+            Stdio::from(slave.try_clone()?)
+        };
         let child = Command::new(BINARY)
-            .args(["--demo", &format!("--backend={mode}")])
+            .args([action, &format!("--backend={mode}")])
             .stdin(slave.try_clone()?)
             .stdout(slave.try_clone()?)
-            .stderr(slave.try_clone()?)
+            .stderr(log)
             .spawn()?;
         Ok(Self {
             master: master.into(),
@@ -132,6 +141,49 @@ impl Session {
         }
         Ok(())
     }
+}
+
+// BOOT-01, CN-004/007/009/015. Only Enter transitions to the existing demo.
+#[test]
+fn installer_preview_requires_enter_and_keeps_status_off_screen() -> io::Result<()> {
+    let mut p = Session::start("--boot-preview", "tty", 80, 30)?;
+    let welcome = p.expect("<Enter> Preview console")?;
+    assert!(welcome.contains("Welcome to the CloudNAS Installer"));
+    assert!(welcome.contains("Installation is disabled."));
+    assert!(!welcome.contains("<F2>"));
+    p.master.write_all(b"\x1bOQ\x1b[24~\r")?;
+    let demo = p.expect("Ctrl-C exits")?;
+    assert!(demo.contains("<F2>") && !demo.contains("BOOT-01"));
+    p.master.write_all(b"\x03")?;
+    p.check_restored(true)?;
+    let log = io::read_to_string(p.child.stderr.take().unwrap())?;
+    assert_eq!(
+        log.lines().collect::<Vec<_>>(),
+        [
+            "CloudNAS console backend=tty",
+            "CloudNAS BOOT-01 welcome ready",
+            "CloudNAS BOOT-01 preview started",
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn installer_preview_waits_for_room_and_esc_exits() -> io::Result<()> {
+    let mut p = Session::start("--boot-preview", "serial", 40, 10)?;
+    p.expect("Resize to 64x16 or larger. Ctrl-C exits.")?;
+    size(&p.slave, 64, 16)?;
+    p.signal(Signal::WINCH)?;
+    let welcome = p.expect("<Enter> Preview console")?;
+    assert!(welcome.contains("read-only development preview"));
+    assert!(welcome.contains("<Esc> Exit"));
+    p.master.write_all(b"\x1b")?;
+    p.expect("\x1b[?1049l")?;
+    p.check_restored(true)?;
+    let log = io::read_to_string(p.child.stderr.take().unwrap())?;
+    assert_eq!(log.matches("welcome ready").count(), 1);
+    assert!(!log.contains("preview started"));
+    Ok(())
 }
 
 #[test]
@@ -212,8 +264,14 @@ fn explicit_graphics_refuses_pty_and_restores_raw_mode() -> io::Result<()> {
 }
 
 #[test]
-fn requires_explicit_demo_and_a_terminal() -> io::Result<()> {
-    for args in [&[][..], &["--demo"], &["--demo", "--backend=unknown"]] {
+fn requires_explicit_preview_and_a_terminal() -> io::Result<()> {
+    for args in [
+        &[][..],
+        &["--demo"],
+        &["--demo", "--backend=unknown"],
+        &["--boot-preview"],
+        &["--demo", "--boot-preview"],
+    ] {
         let output = Command::new(BINARY).args(args).output()?;
         assert!(!output.status.success());
         assert!(output.stdout.is_empty());

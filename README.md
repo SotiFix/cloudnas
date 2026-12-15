@@ -6,7 +6,13 @@
 
 Independent NAS operating system by SotiFix. Rust management stack on Linux, ESXi-inspired boot/installer/DCUI and DSM-inspired storage functionality. Source available under [CSAL 1.0](LICENSE).
 
-**Rust foundation and Linux console preview. No installable release yet.**
+**Bootable development ISO for BIOS and UEFI. Installation is disabled.**
+
+## Try the read-only preview (BOOT-01)
+[Build and test the ISO](build/README.md) on Debian 13 amd64. Boot it in a
+disposable VM with Secure Boot disabled. Enter opens the local console demo.
+Esc at the installer welcome or Ctrl+C in the demo powers off the guest.
+The image runs offline in RAM and includes serial diagnostics.
 
 ## Developer documentation
 - [Engineering handbook](docs/README.md)

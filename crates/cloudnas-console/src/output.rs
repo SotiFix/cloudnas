@@ -1,7 +1,7 @@
 use crate::display::{FbDisplay, KmsDisplay};
 use crate::terminal::{self, Terminal};
 use cloudnas_console_engine::{
-    input::Console, raster::Raster, Color, Rect, Renderer, Style, SystemInfo, Viewport,
+    input::Console, raster::Raster, Color, Rect, Renderer, Scene, Style, SystemInfo, Viewport,
 };
 use std::io::{self, ErrorKind, Write};
 use unicode_width::UnicodeWidthStr;
@@ -125,15 +125,30 @@ impl<'a> Output<'a> {
     }
 
     pub fn draw(&mut self, console: &Console, info: &SystemInfo<'_>) -> io::Result<()> {
+        self.present(|size| console.demo_scene(size, info))
+            .map(|_| ())
+    }
+
+    pub fn draw_boot_preview(&mut self) -> io::Result<bool> {
+        let visible = self.present(Scene::boot_preview)?;
+        if visible {
+            terminal::boot_progress("CloudNAS BOOT-01 welcome ready");
+        }
+        Ok(visible)
+    }
+
+    /// False means the resize notice replaced the requested screen.
+    fn present(&mut self, scene: impl FnOnce(Viewport) -> Scene) -> io::Result<bool> {
         if let Some((device, raster)) = &mut self.graphics {
             if !terminal::on_active_vt() {
                 return Err(io::Error::other("active VT changed"));
             }
-            console.demo_scene(raster.viewport(), info).render(raster)?;
-            return match device {
+            scene(raster.viewport()).render(raster)?;
+            match device {
                 Device::Drm(d) => d.present(raster.pixels()),
                 Device::Fb(d) => d.present(raster.pixels()),
-            };
+            }?;
+            return Ok(true);
         }
         let size = rustix::termios::tcgetwinsize(io::stdout())?;
         let (cols, rows) = match (size.ws_col, size.ws_row) {
@@ -141,16 +156,17 @@ impl<'a> Output<'a> {
             (w, h) => (usize::from(w).min(240), usize::from(h).min(100)),
         };
         let Ok(viewport) = Viewport::new(cols, rows) else {
-            return self
-                .tty
-                .write_frame(b"\x1b[0m\x1b[2J\x1b[HResize to 64x16 or larger. Ctrl-C exits.");
+            self.tty
+                .write_frame(b"\x1b[0m\x1b[2J\x1b[HResize to 64x16 or larger. Ctrl-C exits.")?;
+            return Ok(false);
         };
         let mut ansi = Ansi {
             bytes: Vec::new(),
             serial: self.serial,
         };
-        console.demo_scene(viewport, info).render(&mut ansi)?;
-        self.tty.write_frame(&ansi.bytes)
+        scene(viewport).render(&mut ansi)?;
+        self.tty.write_frame(&ansi.bytes)?;
+        Ok(true)
     }
 
     pub fn restore(&mut self) -> io::Result<()> {

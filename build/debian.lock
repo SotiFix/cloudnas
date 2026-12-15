@@ -1,0 +1,22 @@
+# Debian 13.8 trixie/main amd64 2026-11-21. See docs/plans/BOOT-01.md.
+# Packages.xz SHA256 be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412
+# stage package version sha256 archive-path
+system busybox-static 1:1.37.0-6+b9 598a3fd92bdafc34cd81196b2952ad36e910e47a4ecf162f8ce5e8e262598e53 pool/main/b/busybox/busybox-static_1.37.0-6+b9_amd64.deb
+system gcc-14-base 14.2.0-19 5b6825de4263824b78c4c51f6476414f3b4e89c2ab63e81dc8b9b5501e867cf6 pool/main/g/gcc-14/gcc-14-base_14.2.0-19_amd64.deb
+system libc6 2.41-12+deb13u5 b59b0625cd1a791375d40dab23a4d5d3d0641e3d0a773501becdc3725b7f99cf pool/main/g/glibc/libc6_2.41-12+deb13u5_amd64.deb
+system libgcc-s1 14.2.0-19 3c71917b490d1a17aed43196a2787a256ecf060526cdb20216a74bedc061b150 pool/main/g/gcc-14/libgcc-s1_14.2.0-19_amd64.deb
+system linux-image-6.12.117+deb13-amd64 6.12.117-1 ca712d36790184f6ac125ce2b20ea4e2202ae6bb7817b7de268f1f0115ccda73 pool/main/l/linux-signed-amd64/linux-image-6.12.117+deb13-amd64_6.12.117-1_amd64.deb
+tools cpio 2.15+dfsg-2 d8faece250bcf72e91ac15a5fef198be173af18c9f48bae257e7ee937fbc6cdc pool/main/c/cpio/cpio_2.15+dfsg-2_amd64.deb
+tools grub-common 2.12-9+deb13u4 bb246af29765f5e96d27291f473995eb251ff8485320df9ef9fff565a563deec pool/main/g/grub2/grub-common_2.12-9+deb13u4_amd64.deb
+tools grub-efi-amd64-bin 2.12-9+deb13u4 6c8fc627b5f0886fd785d623bb9a3494bfa44365cfc7186e135601634ada39f4 pool/main/g/grub2/grub-efi-amd64-bin_2.12-9+deb13u4_amd64.deb
+tools grub-pc-bin 2.12-9+deb13u4 f8f78f08e57bb90cb030d70303286bc71a759bad1ec89eac2e3e20916d5c42cd pool/main/g/grub2/grub-pc-bin_2.12-9+deb13u4_amd64.deb
+tools kmod 34.2-2 d56f9311beb17cd15447d11d91fd4de94d23a47d4619e8806b1b807b40c72e53 pool/main/k/kmod/kmod_34.2-2_amd64.deb
+tools libburn4t64 1.5.6-1.1+b1 59edae2bc41ec2319d1569157b82c49f54b64e7459ce57c7ff443029fa8bb82f pool/main/libb/libburn/libburn4t64_1.5.6-1.1+b1_amd64.deb
+tools libdevmapper1.02.1 2:1.02.205-2 e924e0df8823987f271b7d3a375dc2f8adcd76db66f09d0273043c885edb0af0 pool/main/l/lvm2/libdevmapper1.02.1_1.02.205-2_amd64.deb
+tools libisoburn1t64 1.5.6-1.2+b1 b80bb60269492aaf4a7dd316b238db0e1fc34647f59bc0d86aeb9d298089931d pool/main/libi/libisoburn/libisoburn1t64_1.5.6-1.2+b1_amd64.deb
+tools libisofs6t64 1.5.6.pl01-1.1+b1 52e9b19b888ff9af70299068ccd2bad790583da54ef8b6b6d8cb16b55d16aa88 pool/main/libi/libisofs/libisofs6t64_1.5.6.pl01-1.1+b1_amd64.deb
+tools libjte2 1.22-4+b2 2e7799a28deac613ffaa75bb131046e8f9311fc211b747a10cf6760f15f0c4ae pool/main/j/jigit/libjte2_1.22-4+b2_amd64.deb
+tools mtools 4.0.48-1 e7069109ce49f5a450caeca681e454f24dc412f9fdb289cde54e115162203760 pool/main/m/mtools/mtools_4.0.48-1_amd64.deb
+tools xorriso 1.5.6-1.2+b1 9ee40b0f45479283c1c69e5d914f69c44051c61b6efb3f86994238a62ceddd1a pool/main/libi/libisoburn/xorriso_1.5.6-1.2+b1_amd64.deb
+tools base-files 13.8+deb13u8 f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb
+tools fonts-unifont 1:15.1.01-1 867d447c9b4b139a13c07d27b4f48df4d22e1ef21d29ff5e468a796fd9f2c635 pool/main/u/unifont/fonts-unifont_15.1.01-1_all.deb

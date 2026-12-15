@@ -134,6 +134,16 @@ fn write_all(fd: &OwnedFd, mut bytes: &[u8], idle: Duration) -> io::Result<()> {
     Ok(())
 }
 
+/// Progress goes to the guest's serial log. Never overwrite a rendered
+/// welcome dialog when a developer runs the preview with stderr on the same tty.
+pub fn boot_progress(message: &str) {
+    if let (Ok(log), Ok(screen)) = (fstat(io::stderr()), fstat(io::stdout())) {
+        if log.st_rdev != screen.st_rdev {
+            diagnostic(message);
+        }
+    }
+}
+
 /// stderr may share the stalled output terminal, including on the error path.
 pub fn diagnostic(message: &str) {
     let err = io::stderr();

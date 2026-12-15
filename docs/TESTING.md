@@ -58,3 +58,12 @@ QEMU with disposable qcow2/raw disks, explicit device topology and serials, virt
 Foundation ISO requires T-001..T-024 as applicable to implemented features (no claiming unavailable security/updates complete). Before enabling writable storage require T-021..T-031 relevant to supported modes. Before update release require T-032..T-037. Stable requires all relevant matrix plus T-038..T-042, no unresolved critical/high data-loss or security blockers. Mark deferred functionality explicitly, not passed. CHR requires exhaustive physical failure combinations on planner plus crash/rebuild tests. Test restore, not just backup creation. Visual comparisons against independently recreated owner-approved screenshots; never assert pixel-perfect from SVG mockup.
 
 D-001..D-016 in [WEB-DESKTOP.md](WEB-DESKTOP.md) gate WEB-DESKTOP-01 and supported web releases. All initially NOT RUN. Test focus, multi-window state, independent backend jobs and compact adaptation; real mutations require backend tests.
+
+## BOOT-01 local and CI checks
+
+Run `python3 -m unittest discover -s build -v` for the offline package checks.
+The development workflow also validates boot script syntax. Run the
+[hybrid ISO tests](../build/README.md#boot-and-verify) locally against the
+same SHA-256 on SeaBIOS and OVMF for T-002 and T-003. Keep the logs for each
+firmware and transport. The UI-02 direct-kernel test checks renderer fallback
+independently. It cannot verify the loader, optical catalog or USB boot path.

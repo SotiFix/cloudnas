@@ -37,3 +37,21 @@ Pure planning first: sector geometry (512/4Kn), GPT alignment, available capacit
 
 ## Acceptance
 Same USB test must use a virtual USB mass-storage disk containing ISO bytes as source AND destination, not CD-ROM plus separate disk. Boot installed USB without ISO and assert DCUI, network and system-device lock. Hash complete canary data disks before/after success/failure. Test offline, low RAM, low capacity, boot modes, unplug/replug, bad signature, write error, reboot, missing GPU. Real hardware USB tests needed before stable.
+
+## BOOT-01 implementation boundary
+
+The [development image](../build/README.md) has an independent CloudNAS GRUB
+theme with a five-second safe default, serial diagnostics and GRUB's native
+`e` editor. Only the boot drive is used to locate GRUB files. Shift+O,
+Shift+R, local boot discovery and recovery banks remain pending.
+On the normal path GRUB loads the Debian kernel and cpio root from the same
+medium. The live session runs entirely from RAM. PID 1 mounts devtmpfs,
+procfs and sysfs and loads the staged Bochs graphics modules. A dedicated
+UID 1000 launches the Rust welcome with no new privileges. The default path
+uses UI-02 automatic output selection. The diagnostic entry uses ttyS0 at
+115200 baud. Exiting the preview powers off this temporary system.
+
+T-002 and T-003 cover reaching the welcome and using the keyboard. This image
+does not perform the future installer transaction. It has no signed payload,
+media identity or detachment proof. Booting ISO bytes via USB alone does not
+satisfy T-004 or T-005. Do not enable installation from this code path.

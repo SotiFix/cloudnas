@@ -63,12 +63,7 @@ impl Console {
     }
 
     fn layout(&self, size: Viewport, info: &SystemInfo<'_>, demo: bool) -> Scene {
-        let mut scene = Scene {
-            size,
-            layers: Vec::new(),
-        };
-        let Viewport { cols, rows } = size;
-        scene.fill(0, 0, cols, rows, DARK);
+        let mut scene = Scene::background(size);
         let title = format!("{PRODUCT_NAME} {PRODUCT_VERSION}");
         match self.screen() {
             Screen::Welcome => scene.welcome(&title, info),
@@ -93,6 +88,36 @@ impl Console {
 }
 
 impl Scene {
+    fn background(size: Viewport) -> Self {
+        let mut scene = Self {
+            size,
+            layers: Vec::new(),
+        };
+        scene.fill(0, 0, size.cols, size.rows, DARK);
+        scene
+    }
+
+    /// BOOT-01 exposes read-only navigation only. No installer transaction exists.
+    pub fn boot_preview(size: Viewport) -> Self {
+        let mut scene = Self::background(size);
+        scene.dialog(
+            &format!("{PRODUCT_NAME} {PRODUCT_VERSION}"),
+            &format!("Welcome to the {PRODUCT_NAME} Installer"),
+        );
+        let x = (size.cols - 56) / 2 + 4;
+        let y = (size.rows - 10) / 2;
+        for (row, text) in [
+            (2, "This is a read-only development preview."),
+            (4, "Open the local console to view hardware"),
+            (5, "details and explore the system menus."),
+            (7, "Installation is disabled. No disks are changed."),
+        ] {
+            scene.line(x, y + row, 48, DARK, text);
+        }
+        scene.footer("<Esc> Exit    <Enter> Preview console");
+        scene
+    }
+
     fn footer(&mut self, hints: &str) {
         let Viewport { cols, rows } = self.size;
         self.fill(0, rows - 1, cols, 1, SELECTED);

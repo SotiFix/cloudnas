@@ -38,6 +38,11 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Unit, integration and doc tests
         run: cargo test --workspace --locked
+      - name: Check boot scripts and package verification
+        run: |
+          sh -n boot/initramfs/init
+          python3 -m py_compile build/iso.py build/notices.py tests/qemu/boot.py
+          python3 -m unittest discover -s build -v
       - name: Release compilation
         run: cargo build --workspace --release --locked
       - name: CLI smoke test
