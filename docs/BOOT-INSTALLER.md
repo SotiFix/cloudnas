@@ -38,7 +38,7 @@ Pure planning first: sector geometry (512/4Kn), GPT alignment, available capacit
 ## Acceptance
 Same USB test must use a virtual USB mass-storage disk containing ISO bytes as source AND destination, not CD-ROM plus separate disk. Boot installed USB without ISO and assert DCUI, network and system-device lock. Hash complete canary data disks before/after success/failure. Test offline, low RAM, low capacity, boot modes, unplug/replug, bad signature, write error, reboot, missing GPU. Real hardware USB tests needed before stable.
 
-## BOOT-01 implementation boundary
+## BOOT-01 and BOOT-02 implementation boundary
 
 The [development image](../build/README.md) has an independent CloudNAS GRUB
 theme with a five-second safe default, serial diagnostics and GRUB's native
@@ -47,9 +47,17 @@ Shift+R, local boot discovery and recovery banks remain pending.
 On the normal path GRUB loads the Debian kernel and cpio root from the same
 medium. The live session runs entirely from RAM. PID 1 mounts devtmpfs,
 procfs and sysfs and loads the staged Bochs graphics modules. A dedicated
-UID 1000 launches the Rust welcome with no new privileges. The default path
+UID 1000 launches the Rust console with no new privileges. The default path
 uses UI-02 automatic output selection. The diagnostic entry uses ttyS0 at
 115200 baud. Exiting the preview powers off this temporary system.
+
+PID 1 records mount, firmware, display and permission events in RAM. The
+console accepts only the six expected events in order, with monotonic uptime
+where available. The live entry point displays hardware inventory and advances
+the counter after each of seven verified files. F11 opens the boot log from
+the welcome or failure screen. A bad record, build ID or file check blocks
+the welcome. This check runs after the kernel and live programs have started.
+It cannot authenticate the boot chain. See [startup and diagnostics](../build/README.md#startup-and-diagnostics).
 
 T-002 and T-003 cover reaching the welcome and using the keyboard. This image
 does not perform the future installer transaction. It has no signed payload,

@@ -1,8 +1,9 @@
-# BOOT-01 development media
+# BOOT-02 development media
 
 This unsigned x86-64 image boots a Debian kernel and a minimal Debian live root
-in memory. GRUB starts the read-only installer welcome. Enter opens the UI-02
-console demo. Esc at the welcome or Ctrl+C in the demo powers off the guest.
+in memory. GRUB starts the live system. After its file checks, Enter at the
+read-only installer welcome opens the UI-02 console demo. Esc at the welcome
+or failure screen and Ctrl+C in the demo power off the guest.
 No installation, disk selection, login, configuration changes or network are
 available. Use a disposable VM with Secure Boot disabled. Keep real disks and
 device passthrough disconnected. Do not deploy this preview on a NAS.
@@ -21,9 +22,10 @@ The measured QEMU sessions use 1 GiB guest RAM each.
 
 ```sh
 python3 build/iso.py
-(cd dist/boot-01 && sha256sum -c SHA256SUMS)
+(cd dist/boot-02 && sha256sum -c SHA256SUMS)
 python3 build/iso.py --offline --output dist/repeat
-cmp dist/boot-01/*.iso dist/repeat/*.iso
+cmp dist/boot-02/*.iso dist/repeat/*.iso
+cmp dist/boot-02/manifest.json dist/repeat/manifest.json
 ```
 
 The first build retrieves the locked Cargo dependencies and the 19 Debian
@@ -42,12 +44,31 @@ package versions, inputs and output hashes. The version comes from Cargo.toml.
 An ISO built with local edits is for development only. No installer signing keys
 or GitHub uploads are involved.
 
+## Startup and diagnostics
+
+The splash shows the first 12 characters of the Git revision with a `-dirty`
+suffix for local edits. Check it against `build_id` in `manifest.json`.
+CPU and memory come from Linux. The counter advances once per successful
+SHA-256 comparison in RAM. It covers the build ID, init, BusyBox, console,
+dynamic loader, libc and libgcc. A malformed boot record or checksum list,
+missing file or digest mismatch blocks the preview. The list shares the
+unsigned initramfs with the files. It can detect accidental corruption after
+the kernel starts. It cannot authenticate the media.
+
+Press F11 at the welcome or error screen to view the temporary log. Up and
+Down scroll, F11 or Esc returns. Early records show kernel uptime in seconds
+when available. Later entries show milliseconds since console startup.
+The log disappears at poweroff. For errors before the screen is available,
+capture the virtual serial port at 115200 baud. On verification failure,
+check the ISO against SHA256SUMS and rebuild from verified inputs.
+
 ## Boot and verify
 
 Install Debian qemu-system-x86, qemu-system-data, seabios and ovmf. Run
 
 ```sh
-python3 tests/qemu/boot.py dist/boot-01/*.iso
+python3 tests/qemu/boot.py dist/boot-02/*.iso
+python3 tests/qemu/boot_fault.py
 ```
 
 The test uses TCG, two CPUs, standard VGA, a fresh OVMF variables file per
@@ -55,8 +76,18 @@ UEFI guest, and only the read-only ISO as guest storage. No direct kernel
 argument, data disk, network or KVM is used. The four graphical cases are
 `bios-cd`, `uefi-cd`, `bios-usb` and `uefi-usb`. USB cases use a virtual xHCI
 controller and USB mass storage. The fifth case, `bios-serial`, selects serial
-diagnostics from the boot menu, checks the welcome and sends Esc over the UART.
-Pass individual case names after the ISO to run a subset.
+diagnostics from the boot menu, compares the displayed CPU count and memory
+with the guest's procfs, checks all seven steps and opens the log. Keep
+`manifest.json` beside the ISO for this case. The test checks the ISO digest
+and compares the displayed build to the source revision and dirty flag.
+Pass individual case names after the ISO to run a subset of normal cases.
+
+The separate fault test uses the offline cache from the build. Supply
+`--cache PATH` if the cache is elsewhere. It builds two disposable images.
+An incorrect BusyBox digest must stop progress at two files. A named pipe
+in place of the build ID must stop startup at zero without hanging. Each
+case checks Enter lockout, F11, return to the error and Esc shutdown.
+The normal image remains unchanged.
 
 Set `OVMF_CODE` and `OVMF_VARS` to matching 4 MiB firmware template paths for a
 custom installation. Set `BOOT01_RESULTS` to a new directory to choose where

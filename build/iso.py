@@ -1,4 +1,4 @@
-"""Unprivileged BOOT-01 hybrid ISO builder for Debian 13 amd64 (CN-004/007/008/013)."""
+"""Unprivileged BOOT-02 hybrid ISO builder for Debian 13 amd64 (CN-004/007/008/013)."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -73,11 +73,26 @@ def console(offline):
     return target / "release/cloudnas-console"
 
 
-def rootfs(work, iso, binary, kernel, epoch):
+# Keep in the same order as cloudnas-console/src/integrity.rs. This unsigned
+# inventory only detects damaged files in the live system after startup.
+LIVE_FILES = (
+    "etc/cloudnas-build", "init", "bin/busybox", "bin/cloudnas-console",
+    f"lib/{TRIPLET}/ld-linux-x86-64.so.2", f"lib/{TRIPLET}/libc.so.6",
+    f"lib/{TRIPLET}/libgcc_s.so.1",
+)
+
+
+def live_checksums(root, build_id):
+    (root / "etc/cloudnas-build").write_text(build_id + "\n")
+    sums = "".join(f"{sha(root / name)}  {name}\n" for name in LIVE_FILES)
+    (root / "etc/cloudnas.sha256").write_text(sums)
+
+
+def rootfs(work, iso, binary, kernel, epoch, build_id):
     system = work / "system"
     root = work / "root"
     libs = system / "usr/lib" / TRIPLET
-    for directory in ["bin", "dev", "sys", "proc", "etc", "modules", "lib64", f"lib/{TRIPLET}"]:
+    for directory in ["bin", "dev", "sys", "proc", "run", "etc", "modules", "lib64", f"lib/{TRIPLET}"]:
         (root / directory).mkdir(parents=True)
     shutil.copyfile(system / "boot" / f"vmlinuz-{kernel}", iso / "boot/vmlinuz")
     shutil.copyfile("boot/initramfs/init", root / "init")
@@ -107,6 +122,8 @@ def rootfs(work, iso, binary, kernel, epoch):
             with (root / "modules" / module.stem).open("xb") as f:
                 run("xz", "-dc", module, stdout=f)
             print("/modules/" + module.stem, file=load)
+
+    live_checksums(root, build_id)
 
     # Stable modes, inode numbering, uid/gid and timestamps, including symlinks.
     files = [Path(".")] + sorted(p.relative_to(root) for p in root.rglob("*"))
@@ -176,7 +193,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", action="store_true", help="use cached packages and crates")
     parser.add_argument("--cache", type=Path, default=Path("target/boot-debs"))
-    parser.add_argument("--output", type=Path, default=Path("dist/boot-01"), help="new directory")
+    parser.add_argument("--output", type=Path, default=Path("dist/boot-02"), help="new directory")
     args = parser.parse_args()
     if os.geteuid() == 0 or platform.machine() != "x86_64" or sys.platform != "linux":
         parser.error("Use an unprivileged account on Linux x86-64")
@@ -202,14 +219,16 @@ def main():
         run(sys.executable, "build/notices.py", iso / "NOTICES", tools, work / "system")
         os.environ.update(PATH=f"{tools}/usr/bin:{tools}/usr/sbin:/usr/bin:/bin",
                           LD_LIBRARY_PATH=str(tools / "usr/lib" / TRIPLET), HOME=str(work))
-        rootfs(work, iso, binary, kernel, epoch)
+        build_id = commit[:12] + ("-dirty" if dirty else "")
+        rootfs(work, iso, binary, kernel, epoch, build_id)
         bootloaders(work, iso, tools, version, epoch)
         shutil.copyfile(LOCK, iso / "debian.lock")
         shutil.copyfile("Cargo.lock", iso / "Cargo.lock")
         dest = work / f"CloudNAS-{version}-dev-amd64.iso"
         hybrid(work, iso, tools, dest, epoch)
         manifest = {
-            "kind": "BOOT-01 read-only development preview", "arch": "amd64",
+            "kind": "BOOT-02 read-only development preview", "arch": "amd64",
+            "build_id": build_id, "live_file_count": len(LIVE_FILES),
             "layout": "hybrid-gpt-eltorito-v1", "firmware": ["bios", "uefi-x64"],
             "version": version, "source_sha": commit, "dirty": dirty,
             "source_date_epoch": epoch, "kernel": kernel, "debian": "13.8",

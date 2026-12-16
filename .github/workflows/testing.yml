@@ -41,7 +41,7 @@ jobs:
       - name: Check boot scripts and package verification
         run: |
           sh -n boot/initramfs/init
-          python3 -m py_compile build/iso.py build/notices.py tests/qemu/boot.py
+          python3 -m py_compile build/iso.py build/notices.py tests/qemu/boot.py tests/qemu/boot_fault.py
           python3 -m unittest discover -s build -v
       - name: Release compilation
         run: cargo build --workspace --release --locked

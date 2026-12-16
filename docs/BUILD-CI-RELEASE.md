@@ -15,7 +15,7 @@ releases: owner-approved promotion; source SHA and artifact digest pinned, no un
 ci.yml (push/PR), integration.yml, security.yml, build-rootfs.yml, build-iso.yml, test-qemu.yml, test-storage.yml, test-update.yml, test-visual.yml, release.yml. Workflow files not yet implemented. Use least privilege permissions contents:read normally, explicit release writes only in protected job; pin third-party actions to immutable SHAs; concurrency controls; no pull_request_target execution of untrusted code. Separate untrusted PR jobs from signing/secrets. Capture serial logs, screenshots, test reports, canary hashes; bounded retention and quota. QEMU TCG fallback if KVM unavailable; report which ran. Fail on timeout or missing evidence; never mark success merely because QEMU exited. Check actual test marker and expected final state. Validate artifact integrity after transfer. Secret scanning, dependency audit, license inventory, SBOM and critical vulnerability policy before stable.
 
 ## Manual reproduction
-[Build and verify BOOT-01](../build/README.md) locally. The development workflow
+[Build and verify BOOT-02](../build/README.md) locally. The development workflow
 checks the package verifier and boot script syntax. Full ISO generation and
 firmware tests run separately. The signed installer, installed-system recovery
 and physical hardware validation remain future gates.

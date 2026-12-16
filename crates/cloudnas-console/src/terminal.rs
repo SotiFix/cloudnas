@@ -220,15 +220,15 @@ impl Decoder {
         self.sequence.push(byte);
         let key = match self.sequence.as_slice() {
             b"\x1bOQ" | b"\x1b[[B" | b"\x1b[12~" => F2,
+            b"\x1b[23~" => F11,
             b"\x1b[24~" => F12,
             b"\x1b[A" | b"\x1bOA" => Up,
             b"\x1b[B" | b"\x1bOB" => Down,
             b"\x1b[C" | b"\x1bOC" => Right,
             b"\x1b[D" | b"\x1bOD" => Left,
             b"\x1b[Z" => Tab,
-            b"\x1bO" | b"\x1b[" | b"\x1b[[" | b"\x1b[1" | b"\x1b[12" | b"\x1b[2" | b"\x1b[24" => {
-                return Input::Ignore
-            }
+            b"\x1bO" | b"\x1b[" | b"\x1b[[" | b"\x1b[1" | b"\x1b[12" | b"\x1b[2" | b"\x1b[23"
+            | b"\x1b[24" => return Input::Ignore,
             _ => {
                 self.sequence.clear();
                 return Input::Ignore;
@@ -299,6 +299,7 @@ mod tests {
             ("\x1b[[B", Key::F2),
             ("\x1bOQ", Key::F2),
             ("\x1b[12~", Key::F2),
+            ("\x1b[23~", Key::F11),
             ("\x1b[24~", Key::F12),
             ("\x1b[B", Key::Down),
             ("\x1bOA", Key::Up),

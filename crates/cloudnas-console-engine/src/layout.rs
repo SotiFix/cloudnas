@@ -26,6 +26,29 @@ pub struct SystemInfo<'a> {
     pub management: Management<'a>,
 }
 
+/// BOOT-02. The caller supplies actual progress and redacted events, oldest first.
+/// A zero total means the amount of remaining work is unknown.
+#[derive(Debug)]
+pub struct BootView<'a> {
+    pub build: &'a str,
+    pub firmware: &'a str,
+    pub backend: &'a str,
+    pub status: &'a str,
+    pub completed: usize,
+    pub total: usize,
+    pub failed: bool,
+    pub lines: &'a [String],
+}
+
+// Bound values before interpolating them into a label. Scene clips by cell width.
+fn boot_label(value: &str) -> &str {
+    if value.len() > 4096 || value.trim().is_empty() {
+        "Unknown"
+    } else {
+        value
+    }
+}
+
 fn management_url(socket: SocketAddr) -> Option<String> {
     use std::net::IpAddr;
     let ip = socket.ip().to_canonical();
@@ -99,6 +122,17 @@ impl Scene {
 
     /// BOOT-01 exposes read-only navigation only. No installer transaction exists.
     pub fn boot_preview(size: Viewport) -> Self {
+        Self::installer_welcome(size, "<Esc> Exit    <Enter> Preview console")
+    }
+
+    pub fn live_welcome(size: Viewport) -> Self {
+        Self::installer_welcome(
+            size,
+            "<Esc> Exit    <Enter> Preview console    <F11> Boot log",
+        )
+    }
+
+    fn installer_welcome(size: Viewport, hints: &str) -> Self {
         let mut scene = Self::background(size);
         scene.dialog(
             &format!("{PRODUCT_NAME} {PRODUCT_VERSION}"),
@@ -114,7 +148,117 @@ impl Scene {
         ] {
             scene.line(x, y + row, 48, DARK, text);
         }
-        scene.footer("<Esc> Exit    <Enter> Preview console");
+        scene.footer(hints);
+        scene
+    }
+
+    pub fn boot_splash(size: Viewport, info: &SystemInfo<'_>, view: &BootView<'_>) -> Self {
+        let mut scene = Self::background(size);
+        let Viewport { cols, rows } = size;
+        let split = rows / 2;
+        let top = (split - 7) / 2;
+        let width = cols - 6;
+        scene.line(
+            3,
+            top,
+            20,
+            DARK,
+            &format!("{PRODUCT_NAME} {PRODUCT_VERSION}"),
+        );
+        scene.line(
+            23,
+            top,
+            width - 20,
+            DARK,
+            &format!("Build {}", boot_label(view.build)),
+        );
+        scene.hardware(3, top, width, info);
+        scene.line(
+            3,
+            top + 6,
+            width / 2,
+            DARK,
+            &format!("Firmware: {}", boot_label(view.firmware)),
+        );
+        scene.line(
+            3 + width / 2,
+            top + 6,
+            width - width / 2,
+            DARK,
+            &format!("Display: {}", boot_label(view.backend)),
+        );
+
+        scene.fill(0, split, cols, rows - split, LIGHT);
+        let heading = if view.failed {
+            "Startup failed"
+        } else {
+            "Starting CloudNAS"
+        };
+        scene.line(
+            3,
+            split + 1,
+            width,
+            if view.failed { SELECTED } else { LIGHT },
+            heading,
+        );
+        scene.line(3, split + 3, width, LIGHT, boot_label(view.status));
+        let (done, total) = (view.completed, view.total);
+        if total > 0 && done <= total {
+            // The multiplication must not wrap, even for counters near usize::MAX.
+            let filled = (width as u128 * done as u128 / total as u128) as usize;
+            scene.fill(3, split + 5, width, 1, SELECTED);
+            scene.fill(3, split + 5, filled, 1, FIELD);
+            scene.line(
+                3,
+                (split + 7).min(rows - 2),
+                width,
+                LIGHT,
+                &format!("{done} of {total} complete"),
+            );
+        } else {
+            scene.line(3, split + 5, width, LIGHT, "Progress unavailable");
+        }
+        scene.footer(if view.failed {
+            "<F11> Boot log    <Esc> Exit"
+        } else {
+            "<F11> Boot log"
+        });
+        scene
+    }
+
+    /// A scroll offset of zero follows the newest events. Older lines are above.
+    pub fn boot_log(size: Viewport, view: &BootView<'_>, scroll: usize) -> Self {
+        let mut scene = Self::background(size);
+        let Viewport { cols, rows } = size;
+        let visible = rows - 4;
+        let total = view.lines.len();
+        let first = total.saturating_sub(visible).saturating_sub(scroll);
+        let end = first + visible.min(total);
+        scene.fill(0, 0, cols, 2, LIGHT);
+        scene.line(2, 1, 21, LIGHT, &format!("{PRODUCT_NAME} boot log"));
+        scene.fill(0, 2, cols, rows - 3, SELECTED);
+        if total == 0 {
+            scene.line(2, 3, cols - 4, SELECTED, "No boot events recorded.");
+        } else {
+            scene.line(
+                24,
+                1,
+                cols - 26,
+                LIGHT,
+                &format!("Lines {}-{end} of {total}", first + 1),
+            );
+            for (row, line) in view.lines[first..end].iter().enumerate() {
+                scene.line(2, 3 + row, cols - 4, SELECTED, line);
+            }
+        }
+        scene.fill(0, rows - 1, cols, 1, LIGHT);
+        scene.line(
+            2,
+            rows - 1,
+            cols - 4,
+            LIGHT,
+            "<Up/Down> Scroll    <F11> Back",
+        );
         scene
     }
 

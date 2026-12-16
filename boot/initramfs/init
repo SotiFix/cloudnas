@@ -1,30 +1,52 @@
 #!/bin/sh
-# BOOT-01. The entire development root is in RAM. Never probe or mount a disk.
+# BOOT-02. The entire development root is in RAM. Never probe or mount a disk.
 [ "$$" = 1 ] || exit 1
 export PATH=/bin
 /bin/busybox --install -s /bin || exit 1
+umask 022
 
+# The console may not be available yet. Keep early failures visible on both outputs.
 failed() {
-    echo "CloudNAS BOOT-01 error: $1. Powering off." >&2
+    reason="CloudNAS startup failed ($1). Check serial diagnostics at 115200 baud. Powering off."
+    echo "$reason" >&2
+    if [ -c /dev/tty1 ]; then echo "$reason" > /dev/tty1; fi
     sleep 5
     poweroff -f
     exit 1
 }
 
+# Only fixed event names and boot-relative timestamps cross the privilege boundary.
+record() {
+    stamp=-
+    if [ -r /proc/uptime ]; then read -r stamp rest < /proc/uptime || failed uptime; fi
+    echo "$stamp $1" >> /run/cloudnas.init || failed journal
+    echo "CloudNAS BOOT-02 $stamp $1"
+}
+
 mount -t devtmpfs devtmpfs /dev || failed devtmpfs
+record devtmpfs
 mount -t proc proc /proc || failed proc
+record procfs
 mount -t sysfs sysfs /sys || failed sysfs
+record sysfs
 firmware=bios
 if [ -d /sys/firmware/efi ]; then firmware=uefi; fi
 echo "CloudNAS BOOT-01 firmware=$firmware"
+record "firmware=$firmware"
 
 tty=/dev/tty1
 case " $(cat /proc/cmdline) " in
-    *" cloudnas.serial=1 "*) tty=/dev/ttyS0 ;;
+    *" cloudnas.serial=1 "*)
+        tty=/dev/ttyS0
+        record serial
+        ;;
     *)
+        modules=loaded
+        [ -s /modules/load ] || failed modules
         while read -r module; do
-            insmod "$module" || echo "CloudNAS: unavailable display module $module" >&2
+            insmod "$module" || modules=degraded
         done < /modules/load
+        record "modules=$modules"
         ;;
 esac
 
@@ -34,12 +56,19 @@ for node in "$tty" /dev/ttyS0 /dev/dri/card0 /dev/fb0; do
         chown 1000:1000 "$node" && chmod 600 "$node" || failed permissions
     fi
 done
+record permissions
+chmod 444 /run/cloudnas.init || failed journal
+
+# Independent numeric reference for comparing the displayed inventory with Linux.
+cpu=$(awk '/^processor[[:space:]]*:/ {n++} END {print n+0}' /proc/cpuinfo)
+memory=$(awk '/^MemTotal:/ {print $2+0}' /proc/meminfo)
+echo "CloudNAS BOOT-02 reference cpu=$cpu memory_kib=$memory"
 log=/dev/null
 if [ -c /dev/ttyS0 ]; then log=/dev/ttyS0; fi
 setsid -c su -s /bin/sh -c '
     [ "$(id -u)" = 1000 ] || exit 1
     echo "CloudNAS BOOT-01 console uid=1000" >&2
-    exec /bin/setpriv --nnp /bin/cloudnas-console --boot-preview --backend=auto
+    exec /bin/setpriv --nnp /bin/cloudnas-console --live-boot --backend=auto
 ' cloudnas \
     < "$tty" > "$tty" 2> "$log" || failed console
 echo "CloudNAS BOOT-01 console stopped"

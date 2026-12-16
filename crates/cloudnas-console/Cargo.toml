@@ -13,6 +13,7 @@ unicode-width.workspace = true
 drm.workspace = true
 framebuffer.workspace = true
 rustix = { workspace = true, features = ["event", "fs", "process", "termios"] }
+sha2.workspace = true
 signal-hook.workspace = true
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]

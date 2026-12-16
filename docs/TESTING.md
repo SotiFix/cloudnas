@@ -59,7 +59,7 @@ Foundation ISO requires T-001..T-024 as applicable to implemented features (no c
 
 D-001..D-016 in [WEB-DESKTOP.md](WEB-DESKTOP.md) gate WEB-DESKTOP-01 and supported web releases. All initially NOT RUN. Test focus, multi-window state, independent backend jobs and compact adaptation; real mutations require backend tests.
 
-## BOOT-01 local and CI checks
+## BOOT-01 and BOOT-02 local and CI checks
 
 Run `python3 -m unittest discover -s build -v` for the offline package checks.
 The development workflow also validates boot script syntax. Run the
@@ -67,3 +67,13 @@ The development workflow also validates boot script syntax. Run the
 same SHA-256 on SeaBIOS and OVMF for T-002 and T-003. Keep the logs for each
 firmware and transport. The UI-02 direct-kernel test checks renderer fallback
 independently. It cannot verify the loader, optical catalog or USB boot path.
+
+For BOOT-02, capture the splash, F11 log and welcome on all four graphical
+paths. Require the original welcome after closing the log. The serial case
+compares displayed logical processors and memory in MiB to the guest's procfs
+and the build ID to the host manifest for that ISO. Check all seven increments
+and the final log entry. Run `python3 tests/qemu/boot_fault.py` with the same package cache
+to verify a mismatch and a FIFO build record both block Enter and keep the
+log and shutdown accessible. Keep the two test digests separate from the normal
+image. This is partial evidence for T-013 and T-014. Verifying a live management IP and obtaining
+approval for all visual baselines remain open.

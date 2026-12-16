@@ -1,6 +1,10 @@
-//! Linux UI-02 and BOOT-01 previews. No production session or installation.
+//! Linux UI-02 and BOOT-01/02 previews. No production session or installation.
+#[cfg(target_os = "linux")]
+mod boot;
 #[cfg(target_os = "linux")]
 mod display;
+#[cfg(target_os = "linux")]
+mod integrity;
 #[cfg(target_os = "linux")]
 mod output;
 #[cfg(target_os = "linux")]
@@ -28,23 +32,26 @@ fn run() -> std::io::Result<()> {
     use cloudnas_console_engine::{Management, SystemInfo};
     use cloudnas_hardware::{collect, LinuxSource};
     use signal_hook::consts::signal::*;
+    use std::time::Instant;
     use std::{
         io,
         sync::{atomic::AtomicBool, Arc},
     };
 
     const USAGE: &str =
-        "Usage: cloudnas-console (--demo|--boot-preview) [--backend=tty|serial|auto|drm|fb]\n\
+        "Usage: cloudnas-console (--demo|--boot-preview|--live-boot) [--backend=tty|serial|auto|drm|fb]\n\
         --boot-preview opens the read-only installer welcome before the console demo.\n\
+        --live-boot requires the CloudNAS live root and checks it before preview.\n\
         Development preview. Login is simulated. Do not enter credentials. Ctrl-C exits.";
     let mut args = std::env::args_os().skip(1);
-    let boot_preview = match args.next().as_deref().and_then(std::ffi::OsStr::to_str) {
+    let mode_arg = match args.next().as_deref().and_then(std::ffi::OsStr::to_str) {
         Some("--help") => {
             println!("{USAGE}");
             return Ok(());
         }
-        Some("--demo") => false,
-        Some("--boot-preview") => true,
+        Some("--demo") => Start::Demo,
+        Some("--boot-preview") => Start::Preview,
+        Some("--live-boot") => Start::Live,
         _ => return Err(io::Error::new(io::ErrorKind::InvalidInput, USAGE)),
     };
     let choice = args.next().unwrap_or_else(|| "--backend=tty".into());
@@ -56,12 +63,17 @@ fn run() -> std::io::Result<()> {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, USAGE));
     }
 
+    let started = Instant::now();
     let hardware = collect(&LinuxSource);
     let cpu = hardware.cpu.as_ref().ok();
     let info = SystemInfo {
         cpu_model: cpu.and_then(|cpu| cpu.model.as_deref()),
         logical_processors: cpu.map(|cpu| cpu.logical_processors),
-        memory_bytes: hardware.memory.ok().map(|memory| memory.total_bytes),
+        memory_bytes: hardware
+            .memory
+            .as_ref()
+            .ok()
+            .map(|memory| memory.total_bytes),
         management: Management::Unavailable,
     };
     let stop = Arc::new(AtomicBool::new(false));
@@ -74,7 +86,15 @@ fn run() -> std::io::Result<()> {
     let mut tty = terminal::Terminal::enter()?;
     let mut output = output::Output::open(mode, &mut tty)?;
     terminal::diagnostic(&format!("CloudNAS console backend={}", output.name()));
-    let result = event_loop(boot_preview, &info, &mut output, &stop, &resize);
+    let entry = match mode_arg {
+        Start::Live => boot::start(&mut output, &info, &hardware, started, &stop, &resize),
+        Start::Preview => preview(&mut output, &stop, &resize),
+        Start::Demo => Ok(true),
+    };
+    let result = match entry {
+        Ok(true) => event_loop(&info, &mut output, &stop, &resize),
+        other => other.map(|_| ()),
+    };
     // Always attempt both cleanups. The RAII guards cover early errors and unwinding.
     let restored = output.restore();
     drop(output);
@@ -82,35 +102,51 @@ fn run() -> std::io::Result<()> {
 }
 
 #[cfg(target_os = "linux")]
+enum Start {
+    Demo,
+    Preview,
+    Live,
+}
+
+#[cfg(target_os = "linux")]
+fn preview(
+    output: &mut output::Output,
+    stop: &std::sync::atomic::AtomicBool,
+    resize: &std::sync::atomic::AtomicBool,
+) -> std::io::Result<bool> {
+    use cloudnas_console_engine::input::Key;
+    use std::sync::atomic::Ordering;
+    use terminal::{Decoder, Input};
+    let mut decoder = Decoder::default();
+    let mut visible = output.draw_boot_preview()?;
+    while !stop.load(Ordering::Relaxed) {
+        if resize.swap(false, Ordering::Relaxed) {
+            visible = output.draw_boot_preview()?;
+        }
+        match decoder.next()? {
+            Input::Quit | Input::Key(Key::Escape) => break,
+            Input::Key(Key::Enter) if visible => {
+                terminal::boot_progress("CloudNAS BOOT-01 preview started");
+                return Ok(true);
+            }
+            _ => {}
+        }
+    }
+    Ok(false)
+}
+
+#[cfg(target_os = "linux")]
 fn event_loop(
-    boot_preview: bool,
     info: &cloudnas_console_engine::SystemInfo<'_>,
     output: &mut output::Output,
     stop: &std::sync::atomic::AtomicBool,
     resize: &std::sync::atomic::AtomicBool,
 ) -> std::io::Result<()> {
-    use cloudnas_console_engine::input::{Console, Intent, Key, KeyEvent};
+    use cloudnas_console_engine::input::{Console, Intent, KeyEvent};
     use std::sync::atomic::Ordering;
     use terminal::{Decoder, Input};
 
     let mut decoder = Decoder::default();
-    if boot_preview {
-        let mut visible = output.draw_boot_preview()?;
-        loop {
-            if stop.load(Ordering::Relaxed) {
-                return Ok(());
-            }
-            if resize.swap(false, Ordering::Relaxed) {
-                visible = output.draw_boot_preview()?;
-            }
-            match decoder.next()? {
-                Input::Quit | Input::Key(Key::Escape) => return Ok(()),
-                Input::Key(Key::Enter) if visible => break,
-                _ => {}
-            }
-        }
-        terminal::boot_progress("CloudNAS BOOT-01 preview started");
-    }
     let mut console = Console::default();
     output.draw(&console, info)?;
     while !stop.load(Ordering::Relaxed) {

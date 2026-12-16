@@ -138,7 +138,7 @@ impl<'a> Output<'a> {
     }
 
     /// False means the resize notice replaced the requested screen.
-    fn present(&mut self, scene: impl FnOnce(Viewport) -> Scene) -> io::Result<bool> {
+    pub fn present(&mut self, scene: impl FnOnce(Viewport) -> Scene) -> io::Result<bool> {
         if let Some((device, raster)) = &mut self.graphics {
             if !terminal::on_active_vt() {
                 return Err(io::Error::other("active VT changed"));

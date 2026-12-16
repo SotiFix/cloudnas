@@ -1,7 +1,7 @@
 //! CN-002/003/007/009/015: inspect actual emitted layers, including focus styles.
 use cloudnas_console_engine::input::{Console, Key, KeyEvent, MENU};
 use cloudnas_console_engine::{
-    Color, Management, Rect, Renderer, Scene, Style, SystemInfo, Viewport,
+    BootView, Color, Management, Rect, Renderer, Scene, Style, SystemInfo, Viewport,
 };
 use std::convert::Infallible;
 use std::net::SocketAddr;
@@ -112,6 +112,133 @@ fn boot_01_welcome_has_a_bounded_dialog_and_read_only_choices() {
         assert_eq!(frame.style_at(left, top).paper, Color::White);
         assert_eq!(frame.style_at(left + 55, top + 9).paper, Color::White);
     }
+}
+
+fn boot_view() -> BootView<'static> {
+    BootView {
+        build: "abcdef012345",
+        firmware: "UEFI",
+        backend: "drm",
+        status: "Reading hardware inventory",
+        completed: 1,
+        total: 2,
+        failed: false,
+        lines: &[],
+    }
+}
+
+#[test]
+fn boot_02_splash_uses_supplied_inventory_and_clamps_to_the_viewport() {
+    let info = SystemInfo {
+        cpu_model: Some("Test processor"),
+        logical_processors: Some(3),
+        memory_bytes: Some(712 * 1024 * 1024),
+        management: Management::Unavailable,
+    };
+    let mut view = boot_view();
+    for (cols, rows) in [(64, 16), (65, 17), (80, 30), (240, 100)] {
+        let size = Viewport::new(cols, rows).unwrap();
+        let frame = Snapshot::new(Scene::boot_splash(size, &info, &view));
+        for label in [
+            concat!("CloudNAS ", env!("CARGO_PKG_VERSION")),
+            "Build abcdef012345",
+            "Test processor",
+            "Logical processors: 3",
+            "Memory: 712 MiB",
+            "Firmware: UEFI",
+            "Display: drm",
+            "Starting CloudNAS",
+            view.status,
+            "1 of 2 complete",
+            "<F11> Boot log",
+        ] {
+            assert!(frame.contains(label), "missing {label}");
+        }
+        assert_eq!(frame.style_at(0, 0).paper, Color::Dark);
+        assert_eq!(frame.style_at(0, rows / 2).paper, Color::Light);
+        assert_eq!(frame.style_at(0, rows - 1).paper, Color::Black);
+        assert_eq!(
+            frame.style_at(cols / 2 - 1, rows / 2 + 5).paper,
+            Color::White
+        );
+        assert_eq!(frame.style_at(cols / 2, rows / 2 + 5).paper, Color::Black);
+        assert!(Snapshot::new(Scene::live_welcome(size)).contains("<F11> Boot log"));
+        assert!(!Snapshot::new(Scene::boot_preview(size)).contains("<F11>"));
+    }
+    view.failed = true;
+    view.status = "Live root checksum mismatch";
+    let frame = Snapshot::new(Scene::boot_splash(
+        Viewport::new(64, 16).unwrap(),
+        &info,
+        &view,
+    ));
+    assert!(frame.contains("Startup failed") && frame.contains(view.status));
+    assert!(frame.contains("<F11> Boot log") && frame.contains("<Esc> Exit"));
+    assert!(!frame.contains("Starting CloudNAS"));
+}
+
+#[test]
+fn boot_02_progress_never_wraps_or_invents_a_total() {
+    let size = Viewport::new(80, 30).unwrap();
+    let info = system(Management::Unavailable);
+    for (completed, total, filled) in [
+        (0, 12, Some(0)),
+        (1, 3, Some(24)),
+        (usize::MAX - 1, usize::MAX, Some(73)),
+        (usize::MAX, usize::MAX, Some(74)),
+        (0, 0, None),
+        (usize::MAX, 1, None),
+    ] {
+        let view = BootView {
+            completed,
+            total,
+            ..boot_view()
+        };
+        let frame = Snapshot::new(Scene::boot_splash(size, &info, &view));
+        if let Some(count) = filled {
+            for x in 0..74 {
+                let paper = if x < count {
+                    Color::White
+                } else {
+                    Color::Black
+                };
+                assert_eq!(frame.style_at(3 + x, 20).paper, paper);
+            }
+        } else {
+            assert!(frame.contains("Progress unavailable"));
+            assert!(!frame.contains(" complete"));
+        }
+    }
+}
+
+#[test]
+fn boot_02_log_follows_the_tail_and_scrolls_without_crossing_either_end() {
+    let size = Viewport::new(64, 16).unwrap();
+    let empty = Snapshot::new(Scene::boot_log(size, &boot_view(), usize::MAX));
+    assert!(empty.contains("No boot events recorded."));
+    let lines: Vec<_> = (1..=30).map(|n| format!("Event {n:02}\x1b")).collect();
+    let view = BootView {
+        lines: &lines,
+        ..boot_view()
+    };
+    for (offset, first, end) in [(0, 19, 30), (1, 18, 29), (usize::MAX, 1, 12)] {
+        let frame = Snapshot::new(Scene::boot_log(size, &view, offset));
+        assert!(frame.contains("CloudNAS boot log"));
+        assert!(frame.contains(&format!("Lines {first}-{end} of 30")));
+        assert!(frame.contains("<Up/Down> Scroll    <F11> Back"));
+        for n in 1..=30 {
+            assert_eq!(
+                frame.contains(&format!("Event {n:02}?")),
+                (first..=end).contains(&n)
+            );
+        }
+    }
+    let large = Snapshot::new(Scene::boot_log(
+        Viewport::new(240, 100).unwrap(),
+        &view,
+        100,
+    ));
+    assert!(large.contains("Lines 1-30 of 30"));
 }
 
 #[test]

@@ -4,7 +4,8 @@ Last initialized: 2026-12-14.
 Baseline inspected: development c4746780b3988ce12fa9c220f56a9d6c82cf08a4.
 At baseline the repository held README banner, CSAL 1.0 LICENSE and empty .gitignore. No Rust workspace, executable OS code, CI workflow, ISO or tests existed. Branches development, testing, build, releases; default releases.
 
-The initial handbook established the engineering contract. The Linux development ISO now boots to a read-only installer welcome and console demo. Installation remains future work.
+The Linux development ISO checks seven files in RAM and offers a boot log,
+read-only installer welcome and console demo. Installation remains future work.
 
 | Work package | State | Evidence |
 |---|---|---|
@@ -16,18 +17,18 @@ The initial handbook established the engineering contract. The Linux development
 | FND-01 | CODE PASS | Intermediate uploads disabled by owner decision. Verify SHA256SUMS on the runner. |
 | FND-02 | LOCAL AND CI PASS | Linux inventory, optional identifiers, typed command runner, address CLI, fixture-tested SMART health |
 | UI-01 | LOCAL AND CI PASS | Pure console input, scene layout and test renderer |
-| UI-02 | LOCAL AND VM PASS | Opt-in Linux console demo. Eight diskless QEMU cases. Production DCUI pending. |
-| BOOT-01 | LOCAL AND VM PASS | Reproducible Debian live root, GRUB hybrid ISO, T-002/003 and serial diagnostics |
+| UI-02 | LOCAL, CI AND VM PASS | Opt-in Linux console demo. Eight diskless QEMU cases. Production DCUI pending. |
+| BOOT-01 | LOCAL, CI AND VM PASS | Reproducible Debian live root, GRUB hybrid ISO, T-002/003 and serial diagnostics |
+| BOOT-02 | PARTIAL T-013/014 | Measured startup, SHA-256 checks, F11 log and blocking failure screen. Live IP and visual approval pending. |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
-| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 59 tests, release build and CLI smoke checks |
-| QEMU / physical tests | PARTIAL | UI-02 fixture and BOOT-01 ISO passed. Physical hardware NOT RUN. |
+| Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 68 tests, release build and CLI smoke checks |
+| QEMU / physical tests | PARTIAL | UI-02 and live ISO tested in QEMU. Physical hardware NOT RUN. |
 | Releases | None | Unsigned development media only |
 
 ## Next safe action
-Start BOOT-02 with measured startup stages, failure reporting, serial diagnostics
-and an independent splash. Keep the BOOT-01 keyboard and firmware tests passing.
-SAFE-01 needs a device graph and fresh identity checks before any storage authorization.
-Keep all disk tests on disposable virtual fixtures.
+Start SAFE-01 with a device graph, system disk guard and pure layout planning
+on disposable fixtures. Cover aliases, partitions, excess system disk capacity,
+duplicate IDs and reordering (T-021 through T-023). Keep writes disabled.
 
 ## 2026-12-14 — FND-01 intermediate build policy (CN-012/013)
 Base development 04d25b7. The owner chose verification without storing intermediate binaries.
@@ -211,3 +212,44 @@ Local PASS on Debian 13 amd64 with Rust 1.98.1. Each command exited 0.
 NOT RUN for OS installation, same-source overwrite, signed payloads, physical
 hardware and owner visual signoff. These require future stages or review. Next
 BOOT-02. No branch promotion or release.
+
+## Handoff 2026-12-16 — BOOT-02, CN-001/002/003/004/007/008/009/013/015
+Base development df6decbaf22910876790e9ae8315753342ad0f43.
+[BOOT-01 CI](https://github.com/SotiFix/cloudnas/actions/runs/49510082437) passed.
+PID 1 records six events in RAM. The unprivileged Rust console reads bounded
+records, shows actual inventory and checks seven files before opening the
+welcome. F11 opens the log on success or failure. Changes cover
+`boot/initramfs/init`, `build/`, both console crates, `tests/qemu/`,
+the development workflow's syntax checks and [documentation](plans/BOOT-02.md).
+The zero-upload policy remains in effect.
+
+Local PASS on Debian 13 amd64, Rust 1.98.1. The following commands exited 0.
+- `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`,
+  `cargo test --workspace --locked` (68 passed, 0 failed or ignored),
+  `cargo build --workspace --release --locked` and CLI version/help/hardware/address checks.
+- `sh -n boot/initramfs/init`, `python3 -m py_compile build/iso.py build/notices.py tests/qemu/boot.py tests/qemu/boot_fault.py`
+  and `python3 -m unittest discover -s build -v` (6 passed).
+- `UI02_KERNEL=6.12.117+deb13-amd64 tests/qemu/console.sh` with an extracted
+  Debian tree in UI02_SYSROOT. All eight UI-02 backend and fallback cases passed.
+- `python3 build/iso.py --offline --cache <verified-cache> --output <new-directory>`
+  twice on the pre-commit tree. ISO and manifest matched byte for byte.
+  Linux 6.12.117+deb13-amd64, epoch 1797327592, image size 29,321,216 bytes.
+  This development image carries the dirty suffix and differs from a clean build.
+  ISO SHA-256 `d5d6a9b5102da4afaa3f6ac07e359604c1ee2be5e2e4d55bb30b06e7c7f22530`.
+- `python3 tests/qemu/boot_fault.py --cache <verified-cache>` generated and
+  booted two separate disposable images. A bad BusyBox digest stopped the
+  counter at 2/7, a FIFO build record at 0/7. Both blocked Enter, opened
+  the log, returned to the same error and powered off on Esc.
+  Fault ISO SHA-256 `e28517053c73b513662a7d4bd5b7028499169e993fb1c2c0e068e50e130aba58`.
+  FIFO ISO SHA-256 `380144ab6a222b49766cd08eb365badb8f9ca5ae43ce32ace2c283275d99623a`.
+- `python3 tests/qemu/boot.py <iso> uefi-cd bios-serial bios-usb uefi-usb bios-cd`
+  on the normal digest above. QEMU 10.0.13 TCG with 2 CPUs, 1 GiB, no NIC or
+  data disks. T-002/003 passed with SeaBIOS 1.16.3 and OVMF 2025.02. All
+  graphical cases checked the splash, boot log, welcome, demo navigation and
+  guest shutdown. The serial case matched processor count and memory against
+  procfs, build against the host manifest, and all seven steps in order.
+
+Partial T-013/014. Live management IP, visual approval, physical hardware,
+signed installation, media detachment and disk writes remain unverified.
+See the [build instructions](../build/README.md) to reproduce the checks.
+Next SAFE-01. No promotion or release.

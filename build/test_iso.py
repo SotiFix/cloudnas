@@ -53,3 +53,20 @@ class InputTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checksum failed"):
                 list(iso.packages(self.cache, offline=False))
         self.assertFalse(self.package.exists())
+
+
+class LiveFileTests(unittest.TestCase):
+    def test_live_checksums_cover_staged_bytes_and_build_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in iso.LIVE_FILES:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode())
+            iso.live_checksums(root, "012345abcdef-dirty")
+            self.assertEqual((root / "etc/cloudnas-build").read_text(), "012345abcdef-dirty\n")
+            lines = (root / "etc/cloudnas.sha256").read_text().splitlines()
+            self.assertEqual(len(lines), 7)
+            for name, line in zip(iso.LIVE_FILES, lines, strict=True):
+                digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
+                self.assertEqual(line, f"{digest}  {name}")
