@@ -58,6 +58,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cloudnas-config"
+version = "0.0.1"
+
+[[package]]
 name = "cloudnas-console"
 version = "0.0.1"
 dependencies = [
@@ -95,6 +99,10 @@ version = "0.0.1"
 dependencies = [
  "cloudnas-protocol",
 ]
+
+[[package]]
+name = "cloudnas-ipc"
+version = "0.0.1"
 
 [[package]]
 name = "cloudnas-jobs"

@@ -10,6 +10,8 @@ members = [
     "crates/cloudnas-storage",
     "crates/cloudnas-auth",
     "crates/cloudnas-jobs",
+    "crates/cloudnas-config",
+    "crates/cloudnas-ipc",
 ]
 resolver = "2"
 

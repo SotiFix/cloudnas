@@ -21,7 +21,7 @@ read-only installer welcome and console demo. Installation remains future work.
 | BOOT-01 | LOCAL, CI AND VM PASS | Reproducible Debian live root, GRUB hybrid ISO, T-002/003 and serial diagnostics |
 | BOOT-02 | PARTIAL T-013/014 | Measured startup, SHA-256 checks, F11 log and blocking failure screen. Live IP and visual approval pending. |
 | SAFE-01 | LOCAL PASS (WSL Linux), CI NOT RUN | Pure device graph, system-device guard, layout planning; T-021/022/023 fixture tests, no OS calls or writes. See docs/plans/SAFE-01.md |
-| CORE-01 (slice 1) | LOCAL PASS (WSL Linux), CI NOT RUN | Deny-by-default RBAC with fresh auth for mutations; job state machine with bounded retention; resumable bounded events. Config, socket and API not started. See docs/plans/CORE-01.md |
+| CORE-01 (slices 1–2) | LOCAL PASS (WSL Linux), CI NOT RUN | Slice 1: deny-by-default RBAC with fresh auth; job state machine with bounded retention; resumable events. Slice 2: atomic revisioned config with idempotent retries; IPC frame, operation allowlist, peer allowlist, replay ledger. No socket server or durable storage yet. See docs/plans/CORE-01.md and CORE-01-slice2.md |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
 | Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 68 tests, release build and CLI smoke checks |
 | QEMU / physical tests | PARTIAL | UI-02 and live ISO tested in QEMU. Physical hardware NOT RUN. |
@@ -33,6 +33,20 @@ authorization to push CORE-01). Then CORE-01 second slice: config transactions a
 the Unix-socket request envelope with peer credentials, as pure logic. Finish BOOT-02
 (live management IP, visual approval) separately. INST-01 depends on BOOT-02 and SAFE-01.
 Keep all storage writes disabled until INST-01 and its tests exist.
+
+## Handoff 2026-12-18 — CORE-01 slice 2, T-038/T-037 (partial)
+Base development dca1cd1. Added `crates/cloudnas-config` (in-memory transactional store:
+all-or-nothing change sets, STATE_CHANGED on stale revision, idempotent retries, bounds)
+and `crates/cloudnas-ipc` (bounded strict frame parser, operation allowlist, peer allowlist
+with no implicit root, replay ledger). Pure logic; no socket, SO_PEERCRED or persistence.
+Plan: [docs/plans/CORE-01-slice2.md](plans/CORE-01-slice2.md).
+
+Local verification in Ubuntu 24.04 WSL, Rust 1.98.1 pinned, exit 0:
+- `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`
+- `cargo test --workspace --locked`: 121 passed in total, 0 failed.
+
+NOT RUN: GitHub Actions for this change, real peer-credential tests on a socket, durable
+storage, fuzzing of the frame parser. Committed locally, not pushed.
 
 ## Handoff 2026-12-18 — CORE-01 slice 1, T-038 (partial)
 Base development 344a04c. Added `crates/cloudnas-auth` (roles, actions, deny-by-default
