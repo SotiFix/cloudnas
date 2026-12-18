@@ -8,6 +8,8 @@ members = [
     "crates/cloudnas-probes",
     "crates/cloudnas-cli",
     "crates/cloudnas-storage",
+    "crates/cloudnas-auth",
+    "crates/cloudnas-jobs",
 ]
 resolver = "2"
 
