@@ -20,15 +20,37 @@ read-only installer welcome and console demo. Installation remains future work.
 | UI-02 | LOCAL, CI AND VM PASS | Opt-in Linux console demo. Eight diskless QEMU cases. Production DCUI pending. |
 | BOOT-01 | LOCAL, CI AND VM PASS | Reproducible Debian live root, GRUB hybrid ISO, T-002/003 and serial diagnostics |
 | BOOT-02 | PARTIAL T-013/014 | Measured startup, SHA-256 checks, F11 log and blocking failure screen. Live IP and visual approval pending. |
+| SAFE-01 | LOCAL PASS (WSL Linux), CI NOT RUN | Pure device graph, system-device guard, layout planning; T-021/022/023 fixture tests, no OS calls or writes. See docs/plans/SAFE-01.md |
 | Other subsequent roadmap tasks | NOT STARTED | dependencies pending |
 | Cargo checks | LOCAL PASS | Rust 1.98.1, fmt, Clippy, 68 tests, release build and CLI smoke checks |
 | QEMU / physical tests | PARTIAL | UI-02 and live ISO tested in QEMU. Physical hardware NOT RUN. |
 | Releases | None | Unsigned development media only |
 
 ## Next safe action
-Start SAFE-01 with a device graph, system disk guard and pure layout planning
-on disposable fixtures. Cover aliases, partitions, excess system disk capacity,
-duplicate IDs and reordering (T-021 through T-023). Keep writes disabled.
+Push SAFE-01 to development only after owner authorization, then verify the
+same SHA in development, testing and build CI. Afterwards, finish BOOT-02
+(live management IP, visual approval). INST-01 depends on BOOT-02 and SAFE-01.
+Keep all storage writes disabled until INST-01 and its tests exist.
+
+## Handoff 2026-12-18 — SAFE-01, CN-001/002/003/007/008/009/015
+Base development 398ef18d (BOOT-02 partial). Added `crates/cloudnas-storage`:
+device graph with validated aliases, stable IDs and parent links; a system-device
+guard that protects the root, its ancestors and descendants, and every physical disk
+that carries a system device, with all its partitions (whole-disk reservation,
+T-022); a single `authorize_destructive` point that denies protected, ambiguous,
+unprobed and mounted targets (T-021); layout planning for Basic and RAID1 that
+resolves only by stable ID, refuses duplicate or ambiguous IDs, and sorts members so
+selection order does not change the plan (T-023). No OS calls and no device writes.
+Plan: [docs/plans/SAFE-01.md](plans/SAFE-01.md).
+
+Local verification in Ubuntu 24.04 WSL, Rust 1.98.1 pinned, exit 0 for each:
+- `cargo fmt --all -- --check`
+- `cargo clippy --workspace --all-targets --locked -- -D warnings`
+- `cargo test --workspace --locked`; `cloudnas-storage` 17 passed (safe01 integration tests).
+
+NOT RUN: GitHub Actions for this change, the Windows host (no MSVC linker installed),
+live probe adapters (sysfs/lsblk/blkid), and any disk test. Changes are not committed
+or pushed; the owner must decide on commit and push. No branch promotion or release.
 
 ## 2026-12-14 — FND-01 intermediate build policy (CN-012/013)
 Base development 04d25b7. The owner chose verification without storing intermediate binaries.
