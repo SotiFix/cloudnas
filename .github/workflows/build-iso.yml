@@ -1,0 +1,85 @@
+name: CloudNAS ISO build (BOOT-02 development media)
+
+# Builds the unsigned development ISO, checks its digests, rebuilds it offline
+# and compares bytes, then boots it in QEMU TCG. Nothing is uploaded to Actions
+# storage: the zero-upload policy in docs/BUILD-CI-RELEASE.md still applies.
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "boot/**"
+      - "build/**"
+      - "tests/qemu/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/build-iso.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  iso:
+    name: Build and boot-test development ISO (Debian 13 container)
+    runs-on: ubuntu-24.04
+    # Debian 13 matches the documented build host. GitHub has no Debian runner image.
+    container: debian:trixie
+    timeout-minutes: 120
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install host packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates coreutils curl dpkg gzip git \
+            libacl1 libbz2-1.0 libcap2 liblzma5 libpcre2-8-0 libreadline8t64 \
+            libselinux1 libssl3t64 libtinfo6 libudev1 libzstd1 python3 xz-utils zlib1g \
+            mtools xorriso qemu-system-x86 qemu-system-data seabios ovmf
+      - name: Install Rust from rust-toolchain.toml
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          . "$HOME/.cargo/env"
+          rustup show
+          rustc --version --verbose
+      - name: Build ISO
+        run: |
+          . "$HOME/.cargo/env"
+          python3 build/iso.py
+      - name: Verify SHA256SUMS
+        run: (cd dist/boot-02 && sha256sum -c SHA256SUMS)
+      - name: Offline rebuild and byte comparison
+        run: |
+          . "$HOME/.cargo/env"
+          python3 build/iso.py --offline --output dist/repeat
+          cmp dist/boot-02/*.iso dist/repeat/*.iso
+          cmp dist/boot-02/manifest.json dist/repeat/manifest.json
+      - name: Unit tests for build scripts
+        run: python3 -m unittest discover -s build -v
+      - name: QEMU boot checks (TCG, no KVM)
+        run: |
+          python3 tests/qemu/boot.py dist/boot-02/*.iso
+          python3 tests/qemu/boot_fault.py
+      - name: Summary
+        run: |
+          {
+            printf '## CloudNAS ISO build\n\n'
+            printf 'Source: `%s`\n\n' "$GITHUB_SHA"
+            printf 'Build, SHA256SUMS, offline byte comparison, build-script tests and QEMU boot checks ran. Output is unsigned development media. No artifact was uploaded.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
